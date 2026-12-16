@@ -299,7 +299,7 @@ async function ask(extra){
   const r=await sample(msgs,{cache:false,modelTier:"quick"});
   let out=(r.text||"").trim();
   // Český řádek patří jen k opravě chyby, jinak ho (i české "ahoj") odstraníme.
-  if(!extra&&!/better\s*\**\s*:/i.test(out))out=out.replace(/(^|\s)\**CZ\**\s*:[\s\S]*$/,"").replace(/(^|[\s.!?])ahoj\b[^.!?\n]*[.!?]*/gi,"$1").trim();
+  if(!extra&&!/better\s*\**\s*:/i.test(out))out=out.replace(/(^|\s)\**CZ\**\s*:[\s\S]*$/,"").trim();
   return out;
 }
 function scrollEnd(){
@@ -358,6 +358,7 @@ async function translateBubble(d,b,text){
 }
 
 function showReply(reply){
+  reply=String(reply).replace(/(^|[\s.!?{"„])ahoj(?![a-zá-ž])\}*["“]?\s*[,.!]*\s*/gi,"$1").trim();
   const m=reply.split(/\n?\s*\*{0,2}CZ\*{0,2}\s*:\s*\*{0,2}\s*/i);
   let en=m[0].replace(/\s*\([^()]*\)/g,"").replace(/\s*please\s+(say|repeat)[^.!?]*[.!?]?/gi,"").replace(/[()\[\]]/g,"").replace(/[ \t]+/g," ").trim();let cz=(m[1]||"").trim();
   if(/^\s*better\s*:/i.test(en)){
@@ -684,7 +685,7 @@ async function start(){
   if(!getKey()){$("err").textContent="Nejdřív vložte svůj klíč Gemini (nahoře).";try{$("keybox").scrollIntoView({behavior:"smooth"});}catch(e){}return;}
   level=$("level").value;topic=$("topic").value.trim();
   fixCount=0;
-  history=[{role:"user",content:"Start the lesson now: greet me in one sentence and ask the first question."}];
+  history=[{role:"user",content:"Start the lesson now: greet me in English with the word Hello (never use any Czech word) and ask the first question."}];
   $("log").innerHTML="";
   $("setup").classList.add("hide");$("done").classList.add("hide");$("session").classList.remove("hide");$("timerbar").classList.remove("hide");
   active=true;micPaused=false;clearIn();keepAwake();
