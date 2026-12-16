@@ -437,6 +437,7 @@ async function teacherTurn(userText,lowConf){
     else status("Chyba: "+(e&&e.message?e.message:e)+" – zkuste odpovědět znovu.");
     if(userText!==null)history.pop();
     busy=false;setPhase(dict&&dict.active()?"listen":"idle");
+    setTimeout(()=>{try{if(active&&!busy)yourTurn();}catch(e){}},600);
   }
 }
 let curAbort=null;
@@ -568,8 +569,29 @@ function speak(text,cz,q){
 // ---- rozpoznávání řeči ----
 let dict=null,buf="",lastPartial="",sendT=null,confs=[];
 let wl=null,micPaused=false,holdAwake=false,awakeT=null;
-async function keepAwake(){try{if(navigator.wakeLock&&(active||holdAwake)&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null;});}}catch(e){wl=null;}}
-function letSleep(){try{if(wl)wl.release();}catch(e){}wl=null;}
+let nsVid=null;
+function awakeBadge(t){try{
+  let b=document.getElementById("awakeBadge");
+  if(!t){if(b)b.style.display="none";return;}
+  if(!b){b=document.createElement("div");b.id="awakeBadge";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:50;font-size:12px;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none";document.body.appendChild(b);}
+  b.style.display="block";b.textContent=t;
+}catch(e){}}
+function nsStart(){try{
+  if(!nsVid){nsVid=document.createElement("video");nsVid.setAttribute("playsinline","");nsVid.setAttribute("muted","");nsVid.muted=true;nsVid.loop=true;
+    nsVid.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none";
+    nsVid.src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMqbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlR0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAACAAAAAgAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAHMbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAQABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABd21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATdzdGJsAAAAt3N0c2QAAAAAAAAAAQAAAKdhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAACAAIABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALWF2Y0MBQsAK/+EAFmdCwAraJbARAAADAAEAAAMABA8SJqABAARozjyAAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAFOAAABTgAAAAGHN0dHMAAAAAAAAAAQAAAAIAACAAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAIAAAABAAAAHHN0c3oAAAAAAAAAAAAAAAIAAAKSAAAACgAAABRzdGNvAAAAAAAAAAEAAANaAAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDAAAAAIZnJlZQAAAqRtZGF0AAACegYF//923EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTAgcmVmPTEgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MToweDEgbWU9aGV4IHN1Ym1lPTIgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MCBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTAgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9MCB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTIgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAQZYiEBf///w9FAAE9/yddeAAAAAZBmiAV8sA=";document.body.appendChild(nsVid);}
+  if(nsVid.paused)nsVid.play().then(()=>awakeBadge("🎞 displej drží záložní řešení")).catch(()=>awakeBadge("⚠ displej se může vypnout"));
+  else awakeBadge("🎞 displej drží záložní řešení");
+}catch(e){}}
+function nsStop(){try{if(nsVid)nsVid.pause();}catch(e){}}
+async function keepAwake(){
+  if(!(active||holdAwake))return;
+  let ok=false;
+  try{if(navigator.wakeLock){if(!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null;});}ok=true;awakeBadge("🔒 displej zůstane zapnutý");}}catch(e){wl=null;}
+  if(!ok)nsStart();
+}
+function letSleep(){try{if(wl)wl.release();}catch(e){}wl=null;nsStop();awakeBadge("");}
+setInterval(()=>{if((active||holdAwake)&&document.visibilityState==="visible")keepAwake();},8000);
 function holdScreen(){holdAwake=true;keepAwake();clearTimeout(awakeT);awakeT=setTimeout(releaseScreen,240000);}
 function releaseScreen(){holdAwake=false;clearTimeout(awakeT);if(!active)letSleep();}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")keepAwake();});
