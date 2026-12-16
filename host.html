@@ -567,6 +567,7 @@ function speak(text,cz,q){
 }
 
 // ---- rozpoznávání řeči ----
+let restarts=[];
 let dict=null,buf="",lastPartial="",sendT=null,confs=[];
 let wl=null,micPaused=false,holdAwake=false,awakeT=null;
 let nsVid=null;
@@ -587,14 +588,15 @@ function nsStop(){try{if(nsVid)nsVid.pause();}catch(e){}}
 async function keepAwake(){
   if(!(active||holdAwake))return;
   let ok=false;
-  try{if(navigator.wakeLock){if(!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null;});}ok=true;awakeBadge("🔒 displej zůstane zapnutý");}}catch(e){wl=null;}
+  try{if(navigator.wakeLock){if(!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null;setTimeout(keepAwake,500);});}ok=true;awakeBadge("🔒 displej zůstane zapnutý");}}catch(e){wl=null;}
   if(!ok)nsStart();
 }
 function letSleep(){try{if(wl)wl.release();}catch(e){}wl=null;nsStop();awakeBadge("");}
 setInterval(()=>{if((active||holdAwake)&&document.visibilityState==="visible")keepAwake();},8000);
 function holdScreen(){holdAwake=true;keepAwake();clearTimeout(awakeT);awakeT=setTimeout(releaseScreen,240000);}
 function releaseScreen(){holdAwake=false;clearTimeout(awakeT);if(!active)letSleep();}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")keepAwake();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){keepAwake();if(!busy)reviveMic();}});
+document.addEventListener("pointerdown",()=>keepAwake(),{passive:true});
 let sendAt=0;
 function clearIn(){clearTimeout(sendT);sendAt=0;buf="";lastPartial="";confs=[];}
 function listen(){
@@ -633,12 +635,22 @@ function setupDict(){
   dict.onPartial(e=>{if(busy||!active)return;if(e.text){TM.last=Date.now();if(!TM.first)TM.first=TM.last;lastPartial=e.text;status("Slyším: "+e.text);arm(pauseMs());}});
   dict.onFinal(e=>{if(busy||!active)return;TM.last=Date.now();if(!TM.first)TM.first=TM.last;buf+=e.text;if(e.conf>0)confs.push(e.conf);lastPartial="";status("Slyším: "+buf.trim());{const rem=sendAt?Math.max(0,sendAt-Date.now()):pauseMs();let w=Math.max(300,Math.min(rem,Math.round(pauseMs()/2)));if((buf.trim().match(/\S+/g)||[]).length<=2)w=Math.min(w,1200);arm(w);}});
   dict.onState(e=>{
-    if(e.state==="listening"){$("mic").textContent="⏸ Pozastavit mikrofon";if(!busy)listen();if(pendingBeep){pendingBeep=false;turnBeep();}}
+    if(e.state==="listening"){$("mic").textContent="⏸ Pozastavit mikrofon";if(!busy){if(buf||lastPartial){status("Slyším: "+(buf+lastPartial).trim());setPhase("listen");}else listen();}if(pendingBeep){pendingBeep=false;turnBeep();}}
     if(e.state==="idle"){
       $("mic").textContent="🎤 Zapnout mikrofon";
       if(active&&e.reason==="not_granted")status("Mikrofon není povolen. Pište do pole níže.");
       else if(active&&e.reason!=="stopped"&&e.reason!=="viewer_stopped")status("Mikrofon se zastavil ("+(e.reason||"?")+"). Stiskněte mezerník nebo klepněte kamkoliv na stránku.");
       if(active&&!busy)setPhase(micPaused?"paused":"idle");
+      // Prohlížeč rozpoznávání po chvíli sám ukončí: zapneme ho znovu.
+      if(e.reason==="ended"&&active&&!busy&&!micPaused&&document.visibilityState==="visible"){
+        const now=Date.now();restarts=restarts.filter(x=>now-x<10000);
+        if(restarts.length<6){
+          restarts.push(now);
+          if(lastPartial){buf+=lastPartial;lastPartial="";}
+          if(buf&&!/\s$/.test(buf))buf+=" ";
+          setTimeout(()=>{if(!busy)tryMic();},300);
+        }
+      }
     }
   });
 }
