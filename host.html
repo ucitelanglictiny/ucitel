@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Denní učitel angličtiny (host)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fed'/%3E%3Cpath d='M32 14 8 26l24 12 24-12z' fill='white'/%3E%3Cpath d='M18 33v10c0 4 6 7 14 7s14-3 14-7V33' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#2f6fed">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f1;--surface:#fff;--text:#1d1d1b;--muted:#6b6a66;--accent:#2f6fed;--accent-t:#fff;--border:#e1dfd8;--me:#e6eefc;--bot:#f0eee8;--ok:#1f8a4c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--surface:#1f1f1d;--text:#efeee9;--muted:#a09f99;--accent:#6b9bff;--accent-t:#101010;--border:#34332f;--me:#26324d;--bot:#2a2927;--ok:#52c98a}}
+:root[data-theme="dark"]{--bg:#161615;--surface:#1f1f1d;--text:#efeee9;--muted:#a09f99;--accent:#6b9bff;--accent-t:#101010;--border:#34332f;--me:#26324d;--bot:#2a2927;--ok:#52c98a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 120px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+select,input[type=text],input[type=password]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:var(--accent-t);cursor:pointer}
+button.sec{background:transparent;color:var(--text);border:1px solid var(--border)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.timer{font-size:34px;font-variant-numeric:tabular-nums;font-weight:600}
+.streak{color:var(--ok);font-size:14px}
+#log{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow-y:auto;margin:10px 0}
+.msg{padding:9px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap}
+.msg.t{background:var(--bot);align-self:flex-start}
+.msg.u{background:var(--me);align-self:flex-end}
+.status{font-size:13px;color:var(--muted);min-height:20px}
+.ico{width:1.15em;height:1.15em;vertical-align:-0.2em;margin-right:6px;flex:none}
+.hico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--accent-t);margin-right:10px;vertical-align:middle}
+.hico svg{width:22px;height:22px;margin:0}
+.trow{display:flex;gap:8px;align-items:flex-start;align-self:flex-start;max-width:96%}
+.trow .msg{max-width:none}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-t);display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.avatar svg{width:17px;height:17px;margin:0}
+.mainrow{flex-wrap:nowrap;gap:6px}.mainrow button{flex:1 1 auto;min-width:0;padding:10px 8px;font-size:15px;white-space:nowrap}.mainrow button .ico{margin-right:4px}
+button.sec.exundo{background:#fff3d6;color:#8a5a00;border-color:#e0a030}
+button.sec.exclear{background:#fde4e2;color:#b3261e;border-color:#e08a84}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.sec.exundo{background:#3d3115;color:#f0c060;border-color:#8a6a20}:root:not([data-theme="light"]) button.sec.exclear{background:#3d1f1d;color:#ff9a93;border-color:#8a4540}}
+:root[data-theme="dark"] button.sec.exundo{background:#3d3115;color:#f0c060;border-color:#8a6a20}
+:root[data-theme="dark"] button.sec.exclear{background:#3d1f1d;color:#ff9a93;border-color:#8a4540}
+.hide{display:none}
+.phase{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-weight:600;margin:6px 0 8px;background:var(--bot);color:var(--muted)}
+.phase .dot{width:12px;height:12px;border-radius:50%;background:currentColor;flex:none}
+.phase-listen{background:#e3f4ea;color:#1f7a45}.phase-listen .dot{animation:pulse 1.2s infinite}
+.phase-think{background:#fff3d6;color:#8a5a00}.phase-think .dot{animation:pulse 1.6s infinite}
+.phase-speak{background:#e1ebff;color:#1f4fb3}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.4)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .phase-listen{background:#1b3a2a;color:#6fe0a0}:root:not([data-theme="light"]) .phase-think{background:#3d3115;color:#f0c060}:root:not([data-theme="light"]) .phase-speak{background:#1c2c52;color:#8fb2ff}}
+.msg.fix{border-left:4px solid #e0a030}
+.msg .tools{margin-top:6px}
+.msg .trbtn{font-size:12px;padding:3px 9px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px}
+body.exMode{--x:0}
+body.exMode main{padding:8px 12px 12px}
+body.exMode main>*:not(#ex){display:none}
+body.exMode #ex{margin:0;padding:10px 12px}
+body.exMode #ex .status{min-height:0;font-size:12.5px;line-height:1.3}
+body.exMode #exQ{font-size:18px!important;line-height:1.35;margin:4px 0!important}
+body.exMode #exTrOut{margin-top:2px;padding:2px 0;font-size:13px}
+body.exMode #exRes{margin-top:8px!important;padding:8px 10px!important;font-size:14px;line-height:1.35}
+body.exMode #exNextRow{margin-top:8px!important}
+body.exMode #exChips{margin-top:6px!important}
+body.exMode #exChips button{padding:6px 10px!important;font-size:15px!important}
+body.exMode #exChipTools{margin-top:4px!important}
+body.exMode #ex button{padding-top:8px;padding-bottom:8px}
+body.exMode #ex .trbtn{padding:3px 9px}
+#exTrOut{margin-top:6px;font-size:14px;color:var(--muted);padding:6px 0}
+.msg .trans{margin-top:6px;font-size:14px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px}
+.wordopt{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:16px;color:var(--text);margin:0}
+.wordopt input{width:20px;height:20px;flex:none}
+.deckrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--border);flex-wrap:wrap}
+.deckrow button{font-size:14px;padding:7px 12px}
+#timerbar{display:flex;align-items:center;justify-content:space-between;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--border);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:center;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+#timerbar.low{color:#d9534f}
+#timerbar button{font-size:15px;padding:8px 12px;font-weight:400;color:var(--text)}
+#timerbar.hide{display:none}
+#summary{white-space:pre-wrap}
+body.cardsMode{overflow:hidden}
+body.cardsMode main{padding:8px 10px}
+body.cardsMode main>h1,body.cardsMode main>.sub{display:none}
+body.cardsMode #cards:not(.hide){display:flex;flex-direction:column;height:calc(100vh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:0;padding:12px}
+body.cardsMode #cards>*{flex:none}
+body.cardsMode #cards>#cardFace{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;padding:8px 6px!important}
+body.cardsMode #cards button{padding:8px 12px;font-size:15px}
+body.cardsMode #cards .row{gap:6px}
+body.cardsMode #cards #cardMnRow,body.cardsMode #cards #cardTools{margin:6px 0 0!important}
+body.cardsMode #cards #cardMsg{margin-top:4px!important;min-height:0}
+</style>
+</head>
+<body>
+<main>
+<h1><span class="hico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2 9l10 5 10-5-10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg></span>Denní učitel angličtiny</h1>
+<p class="sub">10 minut mluvení každý den. Učitel mluví anglicky, opravuje každou vaši chybu a na konci shrne chyby a slovíčka. <br><span style="opacity:.75">Hostovská verze: klíč, karty, historie i nastavení se ukládají jen v tomto prohlížeči. (verze: rozklad slov)</span></p>
+
+<div class="card" id="setup">
+  <div id="keybox" style="margin-bottom:10px">
+    <div id="keyform">
+      <label for="keyin">Váš klíč Gemini (zdarma: aistudio.google.com/apikey)</label>
+      <div class="row"><input type="password" id="keyin" placeholder="vložte klíč API" autocomplete="off" style="flex:1"><button id="keysave" type="button">Uložit</button></div>
+      <div class="status" style="min-height:0">Klíč zůstane jen v tomto prohlížeči a posílá se pouze Googlu.</div>
+    </div>
+    <div id="keyok" class="row hide"><span class="status" style="min-height:0">🔑 Klíč je uložen v tomto prohlížeči.</span><button class="sec" id="keychange" type="button">Změnit</button></div>
+  </div>
+  <div class="row"><div class="streak" id="streak"></div></div>
+  <div class="row mainrow" style="margin-top:8px"><button id="start">Začít hodinu</button><button class="sec" id="openCards">🃏 Karty</button><button class="sec" id="openEx">✍️ Cvičení</button></div>
+  <div class="status" id="err"></div>
+  <label for="level">Úroveň</label>
+  <select id="level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option></select>
+  <label for="strict">Přísnost učitele</label>
+  <select id="strict"><option value="strict">Přísná – opravuje všechno (kromě výslovnosti)</option><option value="mid" selected>Střední – bez členů a drobností</option><option value="mild">Mírná – jen chyby, které mění smysl</option></select>
+  <label for="scen">Scénář</label>
+  <select id="scen"><option value="">Volná konverzace (podle tématu níže)</option><option value="rest">V restauraci</option><option value="job">Pracovní pohovor</option><option value="airport">Na letišti</option><option value="hotel">V hotelu</option><option value="shop">Nakupování</option><option value="doctor">U lékaře</option><option value="phone">Pracovní schůzka nebo telefonát</option><option value="small">Seznamování a small talk</option></select>
+  <label for="topic">Téma (nepovinné)</label>
+  <input type="text" id="topic" placeholder="např. práce, cestování, můj den">
+  <label for="review">Opakování chyb z minulých hodin</label>
+  <select id="review"><option value="on" selected>Ano – učitel je nenápadně procvičí</option><option value="off">Ne</option></select>
+  <div class="status" id="histinfo"></div>
+  <label for="pause">Pauza na konci vaší odpovědi</label>
+  <select id="pause"><option value="2">2 sekundy</option><option value="3" selected>3 sekundy</option><option value="4">4 sekundy</option><option value="5">5 sekund</option><option value="7">7 sekund</option></select>
+  <label for="turnbeep">Zvukový signál, když mám mluvit</label>
+  <select id="turnbeep"><option value="on" selected>Ano</option><option value="off">Ne</option></select>
+  <label for="voice">Hlas učitele</label>
+  <div class="row"><select id="voice" style="flex:1"><option value="auto">Automatický</option></select><button class="sec" id="testvoice" type="button">▶ Vyzkoušet</button></div>
+  <div class="status">V seznamu jsou hlasy, které nabízí váš telefon nebo prohlížeč.</div>
+  <label for="noise">Hlučné prostředí (např. řízení auta)</label>
+  <select id="noise"><option value="off" selected>Ne</option><option value="on">Ano – bez falešných chyb z přeslechů</option><option value="pron">Ano – se špatnou výslovností</option></select>
+  <label for="mins">Délka</label>
+  <select id="mins"><option value="10" selected>10 minut</option><option value="5">5 minut</option><option value="15">15 minut</option></select>
+  <label for="speed">Rychlost mluvení učitele</label>
+  <select id="speed"><option value="0.75">Pomalu</option><option value="0.9">Středně</option><option value="1" selected>Normálně</option><option value="1.15">Rychleji</option></select>
+  <label for="cardauto">Číst karty nahlas automaticky</label>
+  <select id="cardauto"><option value="on" selected>Ano – při zobrazení karty a odpovědi</option><option value="off">Ne, jen tlačítkem</option></select>
+  <label for="czvoice">České vysvětlení chyb nahlas během hodiny</label>
+  <select id="czvoice"><option value="on" selected>Ano</option><option value="off">Ne, jen text (shrnutí na konci se přečte vždy)</option></select>
+  <div class="row" style="margin-top:16px"><button class="sec" id="wipe" type="button">🗑 Smazat všechna moje data</button></div>
+  <div class="status">Smaže klíč, karty, nastavení i historii z tohoto prohlížeče.</div>
+</div>
+
+<div class="card hide" id="session">
+  <span id="timer" class="hide">10:00</span>
+  <div id="log" aria-live="polite"></div>
+  <div class="status" id="status"></div>
+  <div class="status" id="timing" style="font-size:11px;min-height:0"></div>
+  <div id="phase" class="phase phase-idle"><span class="dot"></span><span>⌨ Váš tah</span></div>
+  <div class="row" style="margin-top:8px">
+    <input type="text" id="txt" class="grow" placeholder="Nebo napište odpověď anglicky…" style="flex:1">
+    <button id="send">Odeslat</button>
+  </div>
+</div>
+
+<div class="card hide" id="cards">
+  <div class="row"><strong><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="13" height="15" rx="2.5"/><path d="M5.5 7A2.5 2.5 0 0 0 3 9.5V19a2 2 0 0 0 2 2h10.5"/><path d="M12 9h6M12 13h4"/></svg>Karty na slovíčka</strong><div class="grow"></div><span class="status" id="cardProg"></span><button class="sec" id="cardsDecks" type="button">➕ Témata</button><button class="sec" id="cardsBack">Zpět</button></div>
+  <div id="cardFace" style="text-align:center;padding:26px 6px 10px">
+    <div id="cardFront" style="font-size:26px;font-weight:600;word-break:break-word;white-space:pre-line"></div>
+    <div id="cardBack" class="hide" style="font-size:22px;margin-top:14px;color:var(--accent);word-break:break-word;white-space:pre-line"></div>
+    <div id="cardWd" class="hide" style="font-size:15px;margin-top:10px;color:var(--muted);white-space:pre-line;text-align:left;border-left:3px solid var(--accent);padding-left:10px"></div>
+    <div id="cardMn" class="hide" style="font-size:15px;margin-top:12px;color:var(--muted);white-space:pre-line;text-align:left;border-left:3px solid var(--border);padding-left:10px"></div>
+    <div style="margin-top:12px"><button class="sec" id="cardSpeak" type="button">🔊 Přehrát anglicky</button></div>
+  </div>
+  <div class="row hide" id="cardMnRow" style="justify-content:center;margin-bottom:8px;flex-wrap:wrap"><button class="sec" id="cardMnGen" type="button">💡 Pomůcka</button><button class="sec" id="cardMnEdit" type="button">✏️ Upravit</button><button class="sec" id="cardWdGen" type="button">🧩 Rozklad slova</button><button class="sec hide" id="cardWdClose" type="button">✖ Zavřít rozklad</button><button class="sec hide" id="cardMnDel" type="button">🗑 Smazat pomůcku</button></div>
+  <div class="row" id="cardShowRow" style="justify-content:center"><button id="cardShow" type="button">Ukázat odpověď</button></div>
+  <div class="row hide" id="cardGrade" style="justify-content:center">
+    <button class="sec" data-q="0" type="button"></button><button class="sec" data-q="1" type="button"></button><button class="sec" data-q="2" type="button"></button><button class="sec" data-q="3" type="button"></button>
+  </div>
+  <div class="row" id="cardTools" style="justify-content:center;margin-top:10px"><button class="sec" id="cardPostpone" type="button">⏭ Odložit na zítra</button><button class="sec" id="cardDelete" type="button">🗑 Smazat</button></div>
+  <div class="status" id="cardMsg" style="text-align:center;margin-top:10px"></div>
+</div>
+
+<div class="card hide" id="ex">
+  <div class="row"><strong>✍️ Cvičení podle tématu</strong><div class="grow"></div><button class="sec" id="exBack" type="button">Zpět</button></div>
+  <div id="exStart">
+    <label for="extopic">Gramatické téma</label>
+    <input type="text" id="extopic" name="ex-topic-field" autocomplete="off" autocorrect="off" data-lpignore="true" data-form-type="other" placeholder="např. Present perfect, podmínkové věty, členy, předložky místa">
+    <label for="exauto">Číst věty automaticky nahlas</label>
+    <select id="exauto"><option value="on" selected>Ano – při zadání i po kontrole</option><option value="off">Ne, jen tlačítkem</option></select>
+    <div class="status" id="exLvl"></div>
+    <div class="row" style="margin-top:10px;flex-wrap:nowrap;gap:8px"><button id="exGen" type="button" style="flex:1 1 auto;padding:10px 8px;white-space:nowrap">Vytvořit 10 vět</button><button id="exMist" class="sec" type="button" style="flex:1 1 auto;padding:10px 8px;white-space:nowrap">Procvič moje chyby</button></div>
+  </div>
+  <div id="exRun" class="hide">
+    <div class="status" id="exProg"></div>
+    <div class="status" id="exType" style="font-weight:600;color:var(--accent)"></div>
+    <div id="exQ" style="font-size:20px;font-weight:600;margin:6px 0;word-break:break-word"></div>
+    <div id="exWord" class="hide" style="font-size:14px;font-weight:600;color:var(--muted);margin:2px 0"></div>
+    <div class="status" id="exHint"></div>
+    <div class="row" style="margin-top:4px"><button type="button" class="trbtn" id="exTr" style="font-size:13px;padding:4px 10px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px">🇨🇿 Překlad</button></div>
+    <div class="trans hide" id="exTrOut"></div>
+    <div class="row hide" id="exChips" style="margin-top:8px;gap:6px"></div>
+    <div class="row hide" id="exChipTools" style="margin-top:6px"><button class="sec exundo" id="exUndo" type="button">⌫ Zpět</button><button class="sec exclear" id="exClear" type="button">Vymazat</button><span class="status" style="min-height:0">Klepejte na slova v pořadí věty.</span></div>
+    <div class="row" style="margin-top:8px"><input type="text" id="exIn" name="ex-answer-field" class="grow" style="flex:1" inputmode="text" enterkeyhint="done" aria-autocomplete="none" data-lpignore="true" data-form-type="other" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Vaše odpověď…"><button id="exCheck" type="button">Zkontrolovat</button></div>
+    <div id="exRes" class="hide" style="margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bot);white-space:pre-line"></div>
+    <div class="row hide" id="exNextRow" style="margin-top:10px"><button class="sec" id="exSpeak" type="button">🔊 Poslechnout</button><div class="grow"></div><button id="exNext" type="button">Další</button></div>
+  </div>
+  <div id="exEnd" class="hide">
+    <div id="exSum" style="white-space:pre-line"></div>
+    <div id="exRules" style="white-space:pre-line;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)"></div>
+    <div class="row hide" id="exRulesRow" style="margin-top:10px"><button class="sec" id="exRead" type="button">🔊 Přečíst shrnutí</button><button class="sec" id="exStop" type="button">Zastavit čtení</button><button class="sec" id="exRetry" type="button">🔄 Znovu</button></div>
+    <div class="row" style="margin-top:12px"><button id="exAgain" type="button">Nové cvičení</button><button class="sec" id="exBack2" type="button">Zpět</button></div>
+  </div>
+  <div class="status" id="exMsg" style="margin-top:8px"></div>
+</div>
+
+<div class="card hide" id="decks">
+  <div class="row"><strong>Témata karet</strong><div class="grow"></div><button class="sec" id="decksBack" type="button">Zpět</button></div>
+  <div class="status" style="margin-top:6px">Přidávejte si slovíčka po částech, ať vás nezahltí.</div>
+  <div class="row" style="margin:8px 0"><span class="status" style="min-height:0">Přidat najednou:</span><select id="deckBatch" style="width:auto"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></div>
+  <div id="deckList"></div>
+  <div id="fsrsBox" style="margin-top:18px;border-top:1px solid var(--border);padding-top:12px">
+    <strong>Plánování opakování</strong>
+    <label for="srsalgo">Algoritmus</label>
+    <select id="srsalgo"><option value="fsrs" selected>FSRS (moderní)</option><option value="old">Původní (jednodušší)</option></select>
+    <label for="retention">Cílová úspěšnost zapamatování</label>
+    <select id="retention"><option value="0.8">80 % – méně opakování</option><option value="0.85">85 %</option><option value="0.9" selected>90 % (doporučeno)</option><option value="0.95">95 % – hodně opakování</option></select>
+    <div class="status" id="fsrsInfo" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:8px"><button class="sec" id="fsrsOpt" type="button">⚙️ Optimalizovat podle historie</button><button class="sec" id="fsrsReset" type="button">Vrátit výchozí</button></div>
+    <div class="status" id="fsrsMsg" style="margin-top:6px"></div>
+  </div>
+</div>
+
+<div class="card hide" id="done"><strong>Shrnutí hodiny</strong><div id="summary" style="margin-top:8px">Připravuji…</div>
+  <div class="row" style="margin-top:12px"><button id="readAgain">🔊 Přečíst znovu</button><button class="sec" id="stopRead">Zastavit čtení</button><button id="again">Nová hodina</button><button class="sec hide" id="openCards2">🃏 Karty</button></div>
+  <div id="wordPick" class="hide">
+    <div class="status" style="margin-top:12px">Přidat do karet (odškrtněte, co nechcete):</div>
+    <div id="wordList"></div>
+    <div class="row"><button id="wordAdd" type="button">Přidat vybraná</button><button class="sec" id="wordSkip" type="button">Přeskočit</button></div>
+  </div>
+  <div class="status" id="cardNote"></div></div>
+</main>
+<div id="timerbar" class="hide" aria-label="Zbývající čas a ovládání">
+  <button class="sec" id="mic">Mikrofon</button>
+  <span id="timer2">10:00</span>
+  <button class="sec" id="end">Ukončit</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ICO_CARDS=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="13" height="15" rx="2.5"/><path d="M5.5 7A2.5 2.5 0 0 0 3 9.5V19a2 2 0 0 0 2 2h10.5"/><path d="M12 9h6M12 13h4"/></svg>`;
+const ICO_TEACH=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2 9l10 5 10-5-10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v6"/></svg>`;
+let sample=null, history=[], endAt=0, tick=null, active=false, micOn=true, rec=null, busy=false, level="B1", topic="";
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+// ---- streak (localStorage, volitelné) ----
+function today(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function loadDays(){try{return JSON.parse(localStorage.getItem("hostDays")||"[]");}catch(e){return [];}}
+function saveDay(){try{const d=loadDays();if(!d.includes(today())){d.push(today());localStorage.setItem("hostDays",JSON.stringify(d));}}catch(e){}showStreak();}
+function showStreak(){
+  const d=loadDays();let n=0;const c=new Date();
+  const key=x=>x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate();
+  if(!d.includes(key(c)))c.setDate(c.getDate()-1);
+  while(d.includes(key(c))){n++;c.setDate(c.getDate()-1);}
+  $("streak").textContent=d.includes(today())?("Dnes splněno ✓ · série "+n+" dní"):(n?("Série "+n+" dní – dnes ještě nemáte hotovo"):"Dnes ještě nemáte hotovo");
+}
+showStreak();
+
+// ---- Claude ----
+const MISHEAR="the/tea, back/bag/bad/bat, ate/eight, to/two/too, for/four/fore, there/their/they're, here/hear, no/know, write/right, where/wear/were, buy/by/bye, one/won, see/sea, would/wood, new/knew, meet/meat, week/weak, hour/our, mail/male, red/read, sun/son, which/witch, whether/weather, been/bean, break/brake, cell/sell, dear/deer, flower/flour, hair/hare, hole/whole, its/it's, your/you're, lose/loose, passed/past, piece/peace, plain/plane, role/roll, steel/steal, tail/tale, wait/weight, wine/wind, live/leave, ship/sheep, full/fool, bit/beat, sit/seat, pull/pool, think/sink, thing/sing, cut/cat, hat/hot, can/can't, thirteen/thirty, fifteen/fifty, of/off, I/eye";
+const PRON_PAIRS="think/sink/tink/fink, three/tree/free, thanks/tanks/sanks, thin/tin/sin/fin, this/dis/zis, that/dat/zat, they/day/zay, then/den/zen/than, mouth/mouse, bath/bass/bus, both/boat, thing/sing/ting, very/berry/wery, vine/wine, vest/west, veal/wheel, vet/wet, while/vile, wary/very, bad/bat/bed, bag/back, dog/dock, big/pig/peak, pen/ben/pan, peach/beach, cap/cab, rice/rise, price/prize, face/phase, safe/save, half/have, bus/buzz, ice/eyes, close/clothes, pen/pan, men/man, set/sat, bet/bat, cut/cat/cot/cart, hot/hut/hat, cup/cop, work/walk, bird/bud/bed/bear, fur/far/for, caught/cot/court, law/low, bought/boat, shirt/short, turn/torn, heart/hurt/hat, hard/heart, pool/poor/pull, tour/two, hat/at, hair/air, hear/ear, heat/eat, hit/it, his/is, hold/old, hall/all, high/eye, home/ohm, sing/sin/sink, long/lawn, ring/rink/rin, king/kin, right/light, rock/lock, red/led, row/low, rice/lice, rate/late, free/flee, grass/glass, fry/fly, pray/play, road/load, correct/collect, chip/ship, cheap/sheep/chip, cheese/she's, jam/yam, joke/yolk, sheet/seat/cheat, she/see, sip/ship, zoo/Sue, size/sighs, wash/watch, chair/share, chose/shows, then/than, quiet/quite, accept/except, affect/effect, advice/advise, later/latter, yes/guess, year/ear/hear, yellow/hello, eight/hate/ate, end/and, mind/mine, sand/send/sent, dead/dad/died, tired/tide, word/world, girl/girls, month/months, sixth/six, were/where/we're, wanna/want to, gonna/going to";
+const PRON_RULE=" PRONUNCIATION MODE: the learner has a weak, Czech-accented pronunciation, so speech recognition often writes a DIFFERENT real English word that sounds almost the same as the word he meant. Typical patterns: th said as s, z, t, d or f; v and w swapped; final voiced consonants said unvoiced (bad/bat, dog/dock, rise/rice, have/half); short and long vowels swapped (ship/sheep, bit/beat, full/fool); a/e/u swaps (bad/bed, cat/cut/cot); r and l mixed up; h dropped or added; -ng said as -n or -nk; ch, sh, s and z mixed up; dropped final -ed or -s. Typical neighbor pairs: "+PRON_PAIRS+". Treat EVERY such swap as a pronunciation problem, never as a vocabulary or grammar mistake: do NOT correct it and do NOT mention it. If a word makes no sense but a similar-sounding word fits the sentence, silently assume the fitting word and judge the sentence as if the learner had said it. Do not correct a missing or extra -ed, -s or -ing ending alone, but still correct a clearly wrong tense or a wrong verb form when the sentence or a time word like yesterday shows it. Only correct mistakes that remain after this.";
+const NOISE_RULE=" NOISE MODE: the learner is speaking in a noisy place (for example while driving), so speech recognition often writes wrong words that sound like what he really said. Typical confusions: "+MISHEAR+". Recognition also often drops or adds short endings and small words (final -s, -ed, -ing, 't, a, the, to, of), merges or splits words, and mixes up words that differ in one vowel or consonant (ship/sheep, live/leave, bed/bad, think/sink). Work like this: first, for every word that looks odd or does not fit, check whether a similar-sounding word would make the sentence correct; if so, silently treat it as misheard and do NOT correct it. Second, correct only the mistakes that remain, and only those that would still be obvious if one or even two words had been misheard or if an ending had been lost. Third, if you are not sure whether something is a real mistake or a recognition error, do not correct it. If the whole sentence is too unclear to understand, reply only with: Sorry, I did not catch that. Could you say it again? These noise rules take priority over the strictness rules above whenever they conflict.";
+const LOWCONF="\n\n[Note, do not mention it: speech recognition was unsure about this sentence because of noise. Treat any odd word as misheard. If the whole sentence is unclear, reply only with: Sorry, I did not catch that. Could you say it again?]";
+function strictRule(){
+  let v=($("strict")||{}).value||"mid";
+  if(v==="midnoise")v="mid";if(v==="mildest")v="mild";
+  const base="NEVER correct pronunciation, spelling, capitalization or punctuation. The learner's words come from speech recognition, so if a word looks wrong but the sentence makes sense, assume the learner said the intended word and do not correct it. ";
+  let r;
+  if(v==="strict")r=base+"Correct every other mistake the learner makes, even small ones: grammar, verb tense, articles, prepositions, word choice, word order, plurals.";
+  else if(v==="mild")r=base+"Correct ONLY serious mistakes that change the meaning or make the sentence hard to understand: wrong verb tense, wrong word, wrong word order, missing verb. IGNORE articles (a, an, the), prepositions, plurals and all small slips.";
+  else r=base+"Correct grammar mistakes, wrong verb tense, wrong words and wrong word order. IGNORE articles (a, an, the) completely and ignore small preposition and plural slips.";
+  {const nv=($("noise")||{}).value;if(nv==="pron")r+=PRON_RULE;if(nv&&nv!=="off")r+=NOISE_RULE;if(nv==="pron")r+=" FORMAT REMINDER: this mode changes only WHICH mistakes you correct, never the output format. For every correction you still write 'Better: ' followed by the whole corrected sentence and then, on a NEW final line, 'CZ: ' followed by the short Czech explanation of how to say it correctly and why (at most two short Czech sentences, every English word or phrase inside {{ }}), exactly as described above.";}
+  return r;
+}
+const SCEN={
+  rest:"You are a waiter in a restaurant and the learner is a customer.",
+  job:"You are an interviewer in a job interview and the learner is the candidate.",
+  airport:"You are a check-in agent at an airport and the learner is a traveller.",
+  hotel:"You are a hotel receptionist and the learner is a guest.",
+  shop:"You are a shop assistant and the learner is a customer.",
+  doctor:"You are a doctor and the learner is a patient with a mild problem.",
+  phone:"You are a colleague in a work meeting or phone call and the learner is your co-worker.",
+  small:"You meet the learner for the first time at a party and make friendly small talk."
+};
+let reviewNote="";
+function persona(){
+  return "You are a friendly, patient English teacher in a spoken conversation lesson. Learner level: "+level+" (native language: Czech). The learner is male: whenever you write Czech, always address him in the masculine gender (for example 'řekl jsi', 'udělal jsi chybu', 'byl jsi'), never in the feminine. "+
+  (($("scen").value&&SCEN[$("scen").value])?"Role-play scenario: "+SCEN[$("scen").value]+" Stay in your role and begin the scene yourself, but still follow every rule below. ":(topic?"Topic: "+topic+". ":"Pick an everyday topic. "))+
+  (reviewNote?"Past mistakes of this learner (wrong -> right): "+reviewNote+". Without announcing it and without reading the list aloud, steer the conversation so that he gets natural chances to use the correct forms of two or three of these, and say 'Good!' when he uses them correctly. ":"")+
+  "Rules: speak English only (except the final CZ line described below), keep the conversation part of every reply to 1-2 short sentences (it is read aloud) and end with one question, except in the case of a correction (see below). Make that question an open one that invites a full short sentence as the answer (never a yes/no question and never one that can be answered with a single word), because speech recognition handles one-word answers badly. Use simple common words, very short sentences and no idioms or contractions, so the speech is easy to follow when read slowly. "+
+  ""+strictRule()+" Format: begin with 'Better: ' followed by the whole corrected sentence, and add no other English words (no 'Please say it again') and no new question in an English part that contains a correction. The learner will repeat the corrected sentence on their own. When the learner repeats it correctly, begin with 'Good!' and only then ask a NEW question. If the repeated sentence still has a mistake, correct it again in the same way and ask them to say it again. Then, ALWAYS and without exception, on a NEW final line write 'CZ: ' followed ONLY by a short Czech explanation of how to say it correctly and why: at most two short Czech sentences, the first says how to say it (the right word or phrase and what was wrong), the second says why (the rule or reason). NEVER repeat or translate the corrected sentence, NEVER repeat or translate your question, and never ask anything in the CZ line. (In that Czech explanation, wrap in double curly braces {{ }} ONLY the exact English words or phrases that are the learner's wrong version or the correct version, and nothing else. Each English word or phrase appears exactly once, and is NEVER followed or preceded by an English synonym, an English definition or an English translation of itself. Czech words, Czech grammar terms and Czech translations are NEVER inside the braces and are written in Czech. EVERY English word or phrase in this Czech line, including the correct way to say it, MUST be inside {{ }}, never in quotation marks and never plain. Right: 'Říkáš {{I go}}, ale má být {{I went}}, protože jde o minulý čas.' Wrong: '{{minulý čas}}', '{{went}} ({{moved}})', '{{went}} znamená {{went}}'.) (this line is required in EVERY reply that begins with 'Better:'; it is the only place for the Czech explanation, so never leave it out). If there is nothing to correct under these rules, begin with 'Good!', leave out the CZ line and ALWAYS continue with one new short English question; praise is only the single English word 'Good!' (never a longer praise and never any Czech words in such a reply). Never skip a mistake that you are supposed to correct. Never use markdown, lists or emojis, and never use parentheses or brackets or add any hint, note or instruction for the learner in brackets. "+
+  "The learner's words come from speech recognition, so ignore capitalization and punctuation. Speech recognition also sometimes writes digits for words that sound the same (for example 'I8' or 'I 8' means 'I ate', '2' can mean 'to' or 'too', '4' can mean 'for'): read such digits as the word they stand for and never count them as a mistake. It also confuses similar-sounding words (homophones and near-homophones), for example: "+MISHEAR+". Whenever a word does not fit the sentence but a similar-sounding word would make it correct (for example 'come bag home' means 'come back home', and 'tea', 'tee' or 'T' may stand for 'the'), treat it as misheard, use the word that makes sense and NEVER count it as a mistake. If you are not sure whether something is a real mistake or a recognition error, do not correct it.";
+}
+async function ask(extra){
+  const msgs=history.map((m,i)=>i===0?{role:"user",content:persona()+"\n\n"+m.content}:m);
+  if(extra)msgs.push({role:"user",content:extra});
+  const r=await sample(msgs,{cache:false,modelTier:"quick"});
+  return (r.text||"").trim();
+}
+function scrollEnd(){
+  try{
+    const l=$("log");l.scrollTop=l.scrollHeight;
+    window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});
+  }catch(e){}
+}
+function add(cls,text){const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;$("log").appendChild(d);scrollEnd();}
+function status(t){$("status").textContent=t;}
+const PHASES={listen:"🎙 Váš tah – mluvte anglicky",think:"💭 Učitel přemýšlí…",speak:"🔊 Učitel mluví…",paused:"⏸ Mikrofon je pozastaven – pište nebo ho zapněte",idle:"⌨ Váš tah – pište odpověď nebo zapněte mikrofon"};
+function setPhase(k){const e=$("phase");if(!e)return;e.className="phase phase-"+k;e.innerHTML='<span class="dot"></span><span></span>';e.lastChild.textContent=PHASES[k];}
+function addT(text,cls){
+  const d=document.createElement("div");d.className="msg "+cls;
+  const sp=document.createElement("span");sp.textContent=text;d.appendChild(sp);
+  const tools=document.createElement("div");tools.className="tools";
+  const b=document.createElement("button");b.type="button";b.className="trbtn";b.textContent="🇨🇿 Překlad";
+  b.onclick=()=>translateBubble(d,b,text);
+  tools.appendChild(b);
+  const rb=document.createElement("button");rb.type="button";rb.className="trbtn";rb.style.marginLeft="6px";rb.textContent="🔊 Znovu";
+  rb.onclick=()=>replayEn(text,rb);
+  tools.appendChild(rb);d.appendChild(tools);
+  const row=document.createElement("div");row.className="trow";
+  const av=document.createElement("div");av.className="avatar";av.innerHTML=ICO_TEACH;
+  row.appendChild(av);row.appendChild(d);$("log").appendChild(row);scrollEnd();
+}
+let replayEnd=null,replayTok=0;
+function replayEn(text,b){
+  if(!("speechSynthesis" in window))return;
+  if(replayEnd){const same=replayEnd.b===b;replayEnd.stop();if(same)return;}
+  else if(busy)return;
+  const tok=++replayTok;
+  const sents=(String(text).replace(/^\s*better\s*:\s*/i,"").match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+  if(!sents.length)return;
+  busy=true;clearIn();if(dict&&dict.active())dict.stop().catch(()=>{});
+  speechSynthesis.cancel();setPhase("speak");b.textContent="⏹ Zastavit";
+  let done=false;
+  const fin=()=>{if(done)return;done=true;if(replayEnd&&replayEnd.b===b)replayEnd=null;b.textContent="🔊 Znovu";
+    setTimeout(()=>{if(tok!==replayTok)return;clearIn();busy=false;yourTurn();},900);};
+  replayEnd={b:b,stop:()=>{fin();speechSynthesis.cancel();}};
+  const v=pickEn();
+  sents.forEach((x,i)=>{
+    const u=new SpeechSynthesisUtterance(cleanSpeech(x));u.lang=(v&&v.lang)?v.lang:"en-US";u.rate=Number($("speed").value)||1;if(v)u.voice=v;
+    if(i===sents.length-1)u.onend=u.onerror=fin;
+    speechSynthesis.speak(u);
+  });
+}
+async function translateBubble(d,b,text){
+  if(d._tr){const h=d._tr.classList.toggle("hide");b.textContent=h?"🇨🇿 Překlad":"Skrýt překlad";scrollEnd();return;}
+  b.disabled=true;b.textContent="Překládám…";
+  try{
+    const r=await callProxy({messages:[{role:"user",content:"Translate the following English text into Czech. Output ONLY the Czech translation, nothing else.\n\n"+text.replace(/^\s*better\s*:\s*/i,"")}]});
+    const t=document.createElement("div");t.className="trans";t.textContent=String(r.text||"").trim();d.appendChild(t);d._tr=t;b.textContent="Skrýt překlad";
+  }catch(e){b.textContent="Překlad se nepodařil – zkusit znovu";}
+  b.disabled=false;scrollEnd();
+}
+
+function showReply(reply){
+  const m=reply.split(/\n?\s*\*{0,2}CZ\*{0,2}\s*:\s*\*{0,2}\s*/i);
+  let en=m[0].replace(/\s*\([^()]*\)/g,"").replace(/\s*please\s+(say|repeat)[^.!?]*[.!?]?/gi,"").replace(/[()\[\]]/g,"").replace(/[ \t]+/g," ").trim();let cz=(m[1]||"").trim();
+  if(/^\s*better\s*:/i.test(en)){
+    const ss=en.match(/[^.!?]+[.!?]*/g)||[en],keep=[],mv=[];
+    ss.forEach((x,i)=>{if(i>0&&isCzSent(x))mv.push(x.trim());else keep.push(x.trim());});
+    if(mv.length){en=keep.join(" ").trim();cz=(mv.join(" ")+" "+cz).trim();}
+  }else{
+    const ss=en.match(/[^.!?]+[.!?]*/g)||[en],kept=ss.filter(x=>!isCzSent(x));
+    if(kept.length!==ss.length){en=kept.join(" ").trim();if(!/^\s*good\b/i.test(en))en=("Good! "+en).trim();}
+  }
+  cz=cz.split(/(?<=[.!?])\s+/).filter(x=>x.indexOf("?")<0).join(" ").trim();
+  if(!/^\s*better\s*:/i.test(en))cz="";
+  const sents=en.match(/[^.!?]+[.!?]*/g)||[en];
+  let qi=-1;sents.forEach((x,i)=>{if(/\?\s*$/.test(x.trim()))qi=i;});
+  let corr=en,q="";
+  if(cz&&qi>0){corr=sents.slice(0,qi).join(" ").trim();q=sents.slice(qi).join(" ").trim();}
+  cz=wrapEnglish(fixBraces(cz));
+  addT(corr,/^\s*better\s*:/i.test(corr)?"t fix":"t");
+  if(cz){const d=document.createElement("div");d.className="msg t";d.style.cssText="font-size:14px;color:var(--muted);border:1px dashed var(--border);background:transparent";d.textContent="🇨🇿 "+cz.replace(/\{\{|\}\}/g,"");$("log").appendChild(d);scrollEnd();}
+  if(q)addT(q,"t");
+  speak(corr,cz,q);
+}
+let fixCount=0;
+const MOVE_ON="\n\n[Teacher note, do not mention it: this was the learner's third attempt to repeat the corrected sentence. Do not ask him to repeat it again and do not start with 'Better:'. If his sentence was correct, begin with 'Good!', otherwise begin with 'Okay, let us move on.' Then ask a NEW question.]";
+function withTimeout(p,ms){
+  return new Promise((res,rej)=>{
+    const t=setTimeout(()=>{const er=new Error("timeout");er.timeout=true;rej(er);},ms);
+    p.then(v=>{clearTimeout(t);res(v);},e=>{clearTimeout(t);rej(e);});
+  });
+}
+async function fixNoCz(reply){
+  if(!/^\s*better\s*:/i.test(reply))return reply;
+  if(/\n?\s*\*{0,2}CZ\*{0,2}\s*:\s*\*{0,2}\s*\S/i.test(reply))return reply;
+  history.push({role:"assistant",content:reply});
+  try{
+    const ctl=new AbortController();curAbort=ctl;
+    const t=await withTimeout(ask("Your last reply began with 'Better:' but had no Czech explanation. Reply now with ONLY one line that begins with 'CZ: ' followed by a short Czech explanation of the learner's mistake: at most two short Czech sentences, the first says how to say it (the right word or phrase and what was wrong), the second says why (the rule). Address him in the masculine gender. Never repeat or translate the corrected sentence, never ask anything. Wrap in double curly braces {{ }} ONLY the exact English words or phrases that are the wrong or the correct version, each exactly once, and write everything else in Czech. Right: 'Říkáš {{I go}}, ale má být {{I went}}, protože jde o minulý čas.'"),9000);
+    const cz=String(t).replace(/^[\s\S]*?\bCZ\s*:\s*/i,"").replace(/\*+/g,"").trim();
+    if(cz&&cz.length>5)return reply.replace(/\s+$/,"")+"\nCZ: "+cz;
+  }catch(e){}
+  finally{curAbort=null;history.pop();}
+  return reply;
+}
+async function fixNoQuestion(reply){
+  if(/^\s*better\s*:/i.test(reply))return reply;
+  const cut=t=>String(t).split(/\n?\s*\*{0,2}CZ\*{0,2}\s*:/i)[0];
+  const onlyEn=t=>(cut(t).match(/[^.!?]+[.!?]*/g)||[]).filter(x=>!isCzSent(x)).join(" ").trim();
+  if(/\?/.test(onlyEn(reply)))return reply;
+  history.push({role:"assistant",content:reply});
+  try{
+    const ctl=new AbortController();curAbort=ctl;
+    const q=await withTimeout(ask("Your last reply had no new question. Reply now with ONE short new open question (one that needs a full sentence as the answer) about the same topic: English only, no Czech, no praise, no other words."),10000);
+    const qq=onlyEn(q).replace(/^\s*good!?\s*/i,"").trim();
+    if(/\?/.test(qq))return "Good! "+qq;
+  }catch(e){}
+  finally{curAbort=null;history.pop();}
+  return reply;
+}
+async function teacherTurn(userText,lowConf){
+  busy=true;clearIn();status("");setPhase("think");
+  const forced=fixCount>=3;
+  try{
+    if(userText!==null)history.push({role:"user",content:userText+(forced?MOVE_ON:"")+(lowConf?LOWCONF:"")});
+    let reply,tries=1;const tApi=Date.now();
+    for(let tr=0;;tr++){tries=tr+1;
+      const ctl=new AbortController();curAbort=ctl;
+      try{reply=await withTimeout(ask(),tr?14000:7000);break;}
+      catch(e){ctl.abort();if(tr>=1||!(e&&e.timeout)){curAbort=null;throw e;}status("Učitel chvíli váhá, zkouším znovu…");}
+    }
+    curAbort=null;
+    const tAsk=Date.now()-tApi;
+    reply=await fixNoQuestion(reply);
+    reply=await fixNoCz(reply);
+    try{const f=x=>(x/1000).toFixed(1).replace('.',',')+" s";const el=$("timing");if(el&&TM.turn&&TM.flush)el.textContent="⏱ první text za "+(TM.first?f(TM.first-TM.turn):"–")+" · čekání po řeči "+(TM.last?f(TM.flush-TM.last):"–")+" · učitel "+f(tAsk)+(tries>1?" ("+tries+". pokus)":"")+(Date.now()-tApi-tAsk>300?" + doplnění otázky "+f(Date.now()-tApi-tAsk):"");}catch(e){}
+    history.push({role:"assistant",content:reply});
+    fixCount=forced?0:(/^\s*better\s*:/i.test(reply)?fixCount+1:0);
+    showReply(reply);
+  }catch(e){
+    if(e&&e.timeout)status("⏭ Učitel odpovídal příliš dlouho – věta se přeskočila. Řekněte další větu.");
+    else status("Chyba: "+(e&&e.message?e.message:e)+" – zkuste odpovědět znovu.");
+    if(userText!==null)history.pop();
+    busy=false;setPhase(dict&&dict.active()?"listen":"idle");
+  }
+}
+let curAbort=null;
+let spkTok=0,spkKeep=[];
+function speakSeq(items,done){
+  const tok=++spkTok;spkKeep=items;let i=0;
+  const next=()=>{
+    if(tok!==spkTok)return;
+    if(i>=items.length){try{done&&done();}catch(e){}return;}
+    const u=items[i++];let adv=false,wd=null;
+    const go=()=>{if(adv)return;adv=true;clearTimeout(wd);if(tok===spkTok)setTimeout(next,40);};
+    u.onend=go;
+    u.onerror=e=>{if(e&&(e.error==="canceled"||e.error==="interrupted")){adv=true;clearTimeout(wd);return;}go();};
+    wd=setTimeout(()=>{if(adv)return;try{speechSynthesis.cancel();}catch(e){}go();},Math.max(5000,String(u.text).length*150/(u.rate||1)+3000));
+    try{speechSynthesis.speak(u);}catch(e){go();}
+  };
+  setTimeout(next,60);
+}
+function cleanSpeech(s){return String(s).replace(/\s*[–—]\s*/g,", ").replace(/\.{2,}|…/g,", ").replace(/[()\[\]{}"“”„«»*_#<>~`|\\\/]/g," ").replace(/\.+\s*$/,"").replace(/\s+/g," ").trim();}
+function pickEn(){
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith("en"));
+  const want=$("voice").value;
+  if(want&&want!=="auto"){const f=vs.find(v=>v.name===want);if(f)return f;}
+  return vs.find(v=>v.localService&&v.lang==="en-US")||vs.find(v=>v.localService)||vs[0];
+}
+const CZW=new Set("na ve se si je jsou byl byla bylo ten ta ty ale nebo pro jak jako ani ano ne bez pod mezi sloveso slovo slova rod ke ku ze za od po jsem jsi jsme jste mam mas ma maji pes byt kdyz protoze ceske cesky ceska cesko slovni cas casu casy minuly minula minule pritomny pritomna pritomne budouci clen clenu neurcity urcity mnozne jednotne cislo predlozka predlozky spravne spatne spravny tvar tvary vetu veta vete slovesa slovesem pomocne pomocny nepravidelne nepravidelny pravidelne pravidlo pravidla zakonceni koncovka koncovku pouzij pouziva pouzit pouzivame pouzivat musi muze muzes mohu chces chce chci rika rikas rekl rikame pokud tedy proto totiz jenze tak jeste uz take taky nikdy vzdy casto tady tam toto tato tyto tohle bude budu mame jen pouze spis misto slovem vyraz fraze znamena znamenat pred behem pri aby kdo kde kdy ktery ktera ktere neni nejsou muj tvuj jeho jejich nas vas vy ja ona ono oni".split(" "));
+function isCzSeg(t){
+  if(/[áčďéěíňóřšťúůýž]/i.test(t))return true;
+  const w=t.toLowerCase().match(/[a-z]+/g)||[];
+  return w.length>0&&w.every(x=>CZW.has(x));
+}
+// Opraví značení {{ }}: české výrazy se z něj vyndají (četly by se anglicky) a zdvojené anglické výrazy se sloučí.
+const ENCUE=new Set("i you he she we they it the an is are was were am in at of for with and not don't doesn't didn't isn't aren't wasn't have has did does went go goes gone been be will would can could your his her our their this that these those yesterday today tomorrow last ago every always never what where when how why who like want need said say see saw seen made make take took come came eat ate drink drank get got give gave know knew think thought school home work".split(" "));
+function wrapRuns(seg){
+  const parts=seg.split(/(\s+)/),out=[];let run=[],pend="";
+  const emit=()=>{
+    if(!run.length)return;
+    const cue=run.some(w=>ENCUE.has(w.replace(/[.,!?;:]+$/,"").toLowerCase()));
+    if(cue){
+      let last=run[run.length-1],tail="";const m=/^(.*?)([.,!?;:]+)$/.exec(last);
+      if(m){run[run.length-1]=m[1];tail=m[2];}
+      out.push("{{"+run.join(" ")+"}}"+tail);
+    }else out.push(run.join(" "));
+    run=[];
+  };
+  for(const p of parts){
+    if(/^\s+$/.test(p)){if(run.length)pend=p;else out.push(p);continue;}
+    const bare=p.replace(/^["'“”„‚‘’»«(]+|["'“”„‚‘’»«)]+$/g,"").replace(/[.,!?;:]+$/,"");
+    const isEn=/^[A-Za-z]+(?:['’][A-Za-z]+)?$/.test(bare)&&!CZW.has(bare.toLowerCase());
+    if(isEn){run.push(p);pend="";if(bare!==p){emit();}}
+    else{emit();if(pend){out.push(pend);pend="";}out.push(p);}
+  }
+  emit();if(pend)out.push(pend);
+  return out.join("");
+}
+function wrapEnglish(t){
+  const okEn=x=>!(/[áčďéěíňóřšťúůýž]/i.test(x)||isCzSeg(x)||!/[A-Za-z]/.test(x));
+  t=String(t||"").replace(/[„“"]([^"“”„{}]{2,100})[“”"]/g,(m,x)=>okEn(x)?"{{"+x.trim()+"}}":m)
+    .replace(/[»«]([^»«{}]{2,100})[»«]/g,(m,x)=>okEn(x)?"{{"+x.trim()+"}}":m)
+    .replace(/(^|[\s(:,])['‚‘’]([^'‚‘’{}]{2,100})['‘’](?=[\s.,:;!?)]|$)/g,(m,pre,x)=>okEn(x)?pre+"{{"+x.trim()+"}}":m);
+  return t.split(/(\{\{[^{}]*\}\})/).map((seg,i)=>i%2?seg:wrapRuns(seg)).join("");
+}
+function isCzSent(t){
+  t=String(t).replace(/\{\{[^{}]*\}\}/g,"");
+  if(/[áčďéěíňóřšťúůýž]/i.test(t))return true;
+  const w=t.toLowerCase().match(/[a-z]+/g)||[];
+  const n=w.filter(x=>CZW.has(x)).length;
+  return w.length>=2&&n>=2&&n/w.length>=0.3;
+}
+function fixBraces(t){
+  t=String(t||"").replace(/\{\{([^{}]*)\}\}/g,(m,x)=>isCzSeg(x)?x:m);
+  t=t.replace(/(\{\{[^{}]+\}\})\s*[\(\[]\s*\{\{[^{}]+\}\}\s*[\)\]]/g,(m,a)=>{const b=/\{\{([^{}]+)\}\}\s*[\(\[]\s*\{\{([^{}]+)\}\}/.exec(m);return b&&b[1].trim().toLowerCase()===b[2].trim().toLowerCase()?a:m;});
+  for(let i=0;i<3;i++)t=t.replace(/\{\{([^{}]+)\}\}(\s*[,–—=-]?\s*)\{\{\1\}\}/gi,"{{$1}}");
+  return t;
+}
+function expandAbbr(t){
+  const L="(?<![\\p{L}\\p{N}])",E="(?![\\p{L}])";
+  const R=(w,rep,dot)=>[new RegExp(L+"(?:"+w+")"+E+(dot?"\\.":"\\.?"),"giu"),rep];
+  return [
+    R("např|napr","například"),R("tzn","to znamená",1),R("tj","to jest",1),R("apod","a podobně.",1),R("atd","a tak dále.",1),R("atp","a tak podobně.",1),
+    R("tzv","takzvaný",1),R("resp","respektive",1),R("příp|prip","případně",1),R("popř|popr","popřípadě",1),R("mj","mimo jiné",1),R("cca","přibližně")
+  ].reduce((s,[re,rep])=>s.replace(re,rep),String(t));
+}
+function czFix(t){
+  return expandAbbr(String(t)).replace(/\bjsi\b/gi,"si").replace(/\bjsem\b/gi,"sem").replace(/\bjsme\b/gi,"sme").replace(/\bjste\b/gi,"ste").replace(/\bjsou\b/gi,"sou");
+}
+function chunkCz(t){
+  const out=[];
+  (t.match(/[^.!?;:]+[.!?;:]*/g)||[t]).forEach(x=>{
+    x=x.trim();if(!x)return;
+    if(x.length<=90){out.push(x);return;}
+    let cur="";
+    x.split(/(?<=,)\s+|\s+/).forEach(w=>{
+      if((cur+" "+w).trim().length>80&&cur){out.push(cur.trim());cur=w;}else cur=(cur+" "+w).trim();
+    });
+    if(cur)out.push(cur.trim());
+  });
+  const merged=[];
+  out.filter(c=>c.replace(/[^\p{L}\p{N}]/gu,"").length>0).forEach(c=>{
+    if(merged.length&&c.length<14)merged[merged.length-1]+=" "+c;else merged.push(c);
+  });
+  return merged;
+}
+function speak(text,cz,q){
+  if(!("speechSynthesis" in window)){busy=false;listen();return;}
+  clearIn();if(dict&&dict.active())dict.stop().catch(()=>{});
+  speechSynthesis.cancel();
+  const v=pickEn();
+  const parts=(text.match(/[^.!?]+[.!?]*/g)||[text]).map(s=>({p:s.trim(),l:"en-US",v:v})).filter(x=>x.p);
+  const cv=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.replace("_","-").toLowerCase().startsWith("cs"));
+  if(cz&&$("czvoice").value==="on"&&cv){
+    expandAbbr(cz).split(/(\{\{[\s\S]*?\}\})/).forEach(seg=>{
+      const isEn=/^\{\{[\s\S]*\}\}$/.test(seg)&&!/[áčďéěíňóřšťúůýž]/i.test(seg);
+      const t=seg.replace(/\{\{|\}\}/g,"").trim();
+      if(t.length>0){if(isEn)parts.push({p:t,l:"en-US",v:v});else chunkCz(t).forEach(c=>parts.push({p:c,l:"cs-CZ",v:cv}));}
+    });
+  }
+  if(q)q.match(/[^.!?]+[.!?]*/g).map(s=>s.trim()).filter(Boolean).forEach(x=>parts.push({p:x,l:"en-US",v:v}));
+  status("");setPhase("speak");
+  let done=false;
+  const finishSpeech=()=>{if(done)return;done=true;setTimeout(()=>{clearIn();busy=false;yourTurn();},900);};
+  const utts=parts.map(x=>{
+    const u=new SpeechSynthesisUtterance(cleanSpeech(x.l==="cs-CZ"?czFix(x.p):x.p));u.lang=(x.v&&x.v.lang)?x.v.lang:x.l;u.rate=x.l==="cs-CZ"?1:(Number($("speed").value)||1);if(x.v)u.voice=x.v;
+    return u;
+  });
+  speakSeq(utts,finishSpeech);
+}
+
+// ---- rozpoznávání řeči ----
+let dict=null,buf="",lastPartial="",sendT=null,confs=[];
+let wl=null,micPaused=false,holdAwake=false,awakeT=null;
+async function keepAwake(){try{if(navigator.wakeLock&&(active||holdAwake)&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null;});}}catch(e){wl=null;}}
+function letSleep(){try{if(wl)wl.release();}catch(e){}wl=null;}
+function holdScreen(){holdAwake=true;keepAwake();clearTimeout(awakeT);awakeT=setTimeout(releaseScreen,240000);}
+function releaseScreen(){holdAwake=false;clearTimeout(awakeT);if(!active)letSleep();}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")keepAwake();});
+let sendAt=0;
+function clearIn(){clearTimeout(sendT);sendAt=0;buf="";lastPartial="";confs=[];}
+function listen(){
+  clearIn();
+  if(!active||busy)return;
+  status("");setPhase(dict&&dict.active()?"listen":(micPaused?"paused":"idle"));
+}
+function stopRec(){clearTimeout(sendT);if(dict&&dict.active()){dict.stop().catch(()=>{});}}
+function fixAsr(t){
+  // Rozpoznávání řeči píše někdy číslice místo slov, která stejně znějí: "I8" = "I ate".
+  return String(t).replace(/\b(I|you|he|she|we|they|it)\s?8\b(?![:.]?\d)/gi,(m,p)=>p+" ate")
+    // "the" a "tea" rozpoznávání plete: "the" na konci věty nebo před "every/with/and…" je ve skutečnosti "tea"
+    .replace(/\b(the|tee)\b(?=\s*(?:$|[.,!?]|\s(?:every|with|and|or|but|please|too|today|yesterday|tomorrow|in|at|on|after|before|because|is|was|are|were|has|had)\b))/gi,m=>m[0]===m[0].toUpperCase()?"Tea":"tea")
+    .replace(/\btee\b/gi,m=>m[0]===m[0].toUpperCase()?"The":"the")
+    // "back" a "bag": po slovesech pohybu a bytí je "bag" téměř jistě "back" (come bag = come back)
+    .replace(/\b(come|comes|came|coming|go|goes|went|going|get|gets|got|getting|give|gave|giving|be|am|was|were|call|called|calling|walk|walked|walking|drive|drove|driving|turn|turned|turning|fly|flew|flying|ride|rode|riding|write|wrote|writing|pay|paid|paying)\s+bag\b/gi,(m,v)=>v+" back")
+    .replace(/(\b(?:the|a|an|my|your|his|her|our|their|this|that)\s+)?\bbag\s+(home|again|soon|later|yesterday)\b/gi,(m,det,w)=>det?m:"back "+w)
+    .replace(/\b(want|wants|wanted|need|needs|needed|going|have|has|had|like|likes|liked|try|tried|how|able|ready|used|decided|hope|plan|love)\s+2\s+(?=(?:go|be|see|have|do|get|make|take|eat|drink|buy|work|play|visit|travel|learn|speak|talk|meet|help|say|tell|know|live|come|stay|find|try|read|write|watch|call|ask|use|cook|sleep|walk|run|drive|start|finish|practice|practise|improve|study|leave|move|change|become|give|show|keep|bring|send|win|pay|check|order|book|join|share|understand|remember|forget|prepare|relax|rest|wake|sit|stand|swim|sing|dance|think|feel|look|wait|ask)\b)/gi,(m,v)=>v+" to ")
+    .replace(/\b(looking|waiting|thank|thanks|asked|ask|care|search|searching|wait|paid|pay|call|called|calling)\s+4\b(?!\s*(?:[.,:]?\d|years?|days?|hours?|minutes?|times?|people|things))/gi,(m,v)=>v+" for")
+    .replace(/\bthank\s+u\b/gi,"thank you")
+    .replace(/\s+/g," ").trim();
+}
+function flush(){
+  const t=fixAsr(buf+" "+lastPartial);
+  const avgC=confs.length?confs.reduce((a,b)=>a+b,0)/confs.length:1;
+  const low=confs.length>0&&avgC<($("noise").value!=="off"?0.75:0.5);
+  clearIn();
+  if(!t||!active||busy)return;
+  TM.flush=Date.now();
+  add("u",t);teacherTurn(t,low);
+}
+function pauseMs(){return (Number($("pause").value)||3)*1000;}
+function arm(ms){clearTimeout(sendT);ms=ms||pauseMs();sendAt=Date.now()+ms;sendT=setTimeout(flush,ms);}
+function setupDict(){
+  if(!dict)return;
+  dict.onPartial(e=>{if(busy||!active)return;if(e.text){TM.last=Date.now();if(!TM.first)TM.first=TM.last;lastPartial=e.text;status("Slyším: "+e.text);arm(pauseMs());}});
+  dict.onFinal(e=>{if(busy||!active)return;TM.last=Date.now();if(!TM.first)TM.first=TM.last;buf+=e.text;if(e.conf>0)confs.push(e.conf);lastPartial="";status("Slyším: "+buf.trim());{const rem=sendAt?Math.max(0,sendAt-Date.now()):pauseMs();let w=Math.max(300,Math.min(rem,Math.round(pauseMs()/2)));if((buf.trim().match(/\S+/g)||[]).length<=2)w=Math.min(w,1200);arm(w);}});
+  dict.onState(e=>{
+    if(e.state==="listening"){$("mic").textContent="⏸ Pozastavit mikrofon";if(!busy)listen();if(pendingBeep){pendingBeep=false;turnBeep();}}
+    if(e.state==="idle"){
+      $("mic").textContent="🎤 Zapnout mikrofon";
+      if(active&&e.reason==="not_granted")status("Mikrofon není povolen. Pište do pole níže.");
+      else if(active&&e.reason!=="stopped"&&e.reason!=="viewer_stopped")status("Mikrofon se zastavil ("+(e.reason||"?")+"). Stiskněte mezerník nebo klepněte kamkoliv na stránku.");
+      if(active&&!busy)setPhase(micPaused?"paused":"idle");
+    }
+  });
+}
+
+// ---- časovač a běh ----
+let ac=null,noiseSrc=null,humT=null;
+function startHum(){
+  try{
+    if(!ac||noiseSrc)return;
+    if(ac.state==="suspended")ac.resume();
+    const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const s=ac.createBufferSource();s.buffer=b;s.loop=true;
+    const g=ac.createGain();g.gain.value=0.003;
+    s.connect(g);g.connect(ac.destination);s.start();noiseSrc=s;
+  }catch(e){}
+}
+function stopHum(){try{if(noiseSrc)noiseSrc.stop();}catch(e){}noiseSrc=null;}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function updateTimer(){
+  const left=Math.max(0,Math.round((endAt-Date.now())/1000));
+  $("timer").textContent=fmt(left);$("timer2").textContent=fmt(left);$("timerbar").classList.toggle("low",left<=60);
+  if(left<=0)finish();
+}
+async function start(){
+  $("err").textContent="";
+  if(!getKey()){$("err").textContent="Nejdřív vložte svůj klíč Gemini (nahoře).";try{$("keybox").scrollIntoView({behavior:"smooth"});}catch(e){}return;}
+  level=$("level").value;topic=$("topic").value.trim();
+  fixCount=0;
+  history=[{role:"user",content:"Start the lesson now: greet me in one sentence and ask the first question."}];
+  $("log").innerHTML="";
+  $("setup").classList.add("hide");$("done").classList.add("hide");$("session").classList.remove("hide");$("timerbar").classList.remove("hide");
+  active=true;micPaused=false;clearIn();keepAwake();
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
+  $("mic").disabled=!dict;$("mic").textContent=dict?"🎤 Zapnout mikrofon":"Mikrofon nedostupný";
+  if(dict)dict.start({language:"en"}).catch(e=>{
+    const c=e&&e.code;
+    status(c==="not_granted"?"Mikrofon není povolen. Pište do pole níže.":c==="unavailable"?"Hlasové zadávání tu není dostupné. Pište do pole níže.":"Mikrofon se nepodařilo spustit. Klepněte na Zapnout mikrofon.");
+  });
+  endAt=Date.now()+Number($("mins").value)*60000;updateTimer();tick=setInterval(updateTimer,500);
+  busy=true;status("");setPhase("think");
+  reviewNote="";
+  if($("review").value==="on"){
+    await loadHistory();
+    if(hist.mistakes&&hist.mistakes.length)reviewNote=hist.mistakes.slice(0,8).map(m=>m.w+" -> "+m.r).join("; ").slice(0,700);
+  }
+  try{
+    const reply=await ask();
+    history.push({role:"assistant",content:reply});showReply(reply);
+  }catch(e){status("Chyba: "+(e&&e.message?e.message:e));busy=false;setPhase(dict&&dict.active()?"listen":"idle");}
+}
+let summaryRaw="";
+function readAloud(t){
+  try{
+    if(!t||!("speechSynthesis" in window)){releaseScreen();return;}
+    const vs=speechSynthesis.getVoices();
+    const cv=vs.find(x=>x.lang&&x.lang.replace("_","-").toLowerCase().startsWith("cs"));
+    const en=vs.filter(x=>x.lang&&x.lang.startsWith("en"));
+    const ev=pickEn();
+    speechSynthesis.cancel();
+    holdScreen();const us=[];t=expandAbbr(fixBraces(t));
+    t=String(t).replace(/^\s*(Hodnocení|Chyby|Pomůcky a pravidla)\s*:\s*/gim,"").replace(/^\s*Nová slovíčka\s*:\s*/gim,"Nová slovíčka.\n");
+    t=String(t).replace(/\s*(→|->|=>)\s*/g," správně ");
+    t=t.split("\n").map(line=>{
+      const m=/^(.*\{\{[^{}]+\}\})\s*[–—=]\s*(.+)$/.exec(line);
+      return m?(m[1]+" – "+m[2].replace(/\{\{|\}\}/g,"")):line;
+    }).join("\n");
+    t.split(/(\{\{[\s\S]*?\}\})/).forEach(seg=>{
+      const isEn=/^\{\{[\s\S]*\}\}$/.test(seg)&&!/[áčďéěíňóřšťúůýž]/i.test(seg);
+      const txt=seg.replace(/\{\{|\}\}/g,"").trim();
+      if(txt.length<2||(!isEn&&!cv))return;
+      const pieces=isEn?[txt]:(txt.match(/[^.!?\n]+[.!?]*/g)||[txt]);
+      pieces.map(s=>s.trim()).filter(s=>s.length>1).forEach(s=>{
+        const u=new SpeechSynthesisUtterance(cleanSpeech(isEn?s:czFix(s)));
+        if(isEn){u.lang=(ev&&ev.lang)||"en-US";if(ev)u.voice=ev;u.rate=Number($("speed").value)||1;}
+        else{u.lang=cv.lang||"cs-CZ";u.voice=cv;u.rate=1;}
+        us.push(u);
+      });
+    });
+    if(us.length)speakSeq(us,releaseScreen);else releaseScreen();
+  }catch(e){releaseScreen();}
+}
+async function finish(){
+  if(!active)return;
+  active=false;holdScreen();clearInterval(tick);clearInterval(humT);stopHum();stopRec();speechSynthesis.cancel();
+  $("session").classList.add("hide");$("timerbar").classList.add("hide");$("done").classList.remove("hide");
+  $("summary").textContent="Připravuji shrnutí…";$("cardNote").textContent="";$("wordPick").classList.add("hide");
+  try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){}
+  saveDay();
+  if(history.length<3){$("summary").textContent="Hodina byla příliš krátká na shrnutí. Zkuste to zítra znovu a mluvte víc.";callProxy({action:"saveLesson",lesson:{date:today()}}).catch(()=>{});return;}
+  try{
+    const r=await ask("The lesson is over. Now write the summary for the learner in Czech, at most 7 short lines, plain text, no markdown symbols. Use exactly these three parts in this order, each beginning with its Czech label on its own line: 1) 'Hodnocení:' one very short sentence of evaluation, at most 8 words; 2) 'Pomůcky a pravidla:' do NOT list, quote or mention any mistake of the learner. Instead pick the one grammar point behind his most typical mistake in this lesson and explain it unobtrusively in two or three short Czech sentences: one brief rule or memory aid, and one NEW similar example that the learner did not say in the lesson, in the form {{correct English sentence}} followed by a short Czech explanation of why it is built this way; 3) 'Nová slovíčka:' three new useful English words or phrases, one per line, written exactly as {{English word}} – Czech translation, where the Czech translation is OUTSIDE the curly braces. No long explanations and no tip for tomorrow. Wrap EVERY English word, phrase or sentence in double curly braces like {{I went home}} so it can be read aloud with an English voice, and NEVER put Czech words or Czech translations inside the curly braces; write every English item only once and never add an English synonym or definition. Write everything else in Czech and address the learner in the masculine gender (řekl jsi, udělal jsi). STRICT RULE: every English word, phrase or sentence you write must be fully correct, natural English. NEVER write an incorrect English example, not even one marked as wrong, crossed out, with an X, or introduced by words like 'not', 'wrong', 'incorrect' or 'instead of', and never contrast a wrong form with a right one, because the learner must only ever see correct forms. Describe typical traps in Czech words only (for example 'Pozor na pořadí slov') and show only the correct English form.");
+    summaryRaw=r;$("summary").textContent=r.replace(/\{\{|\}\}/g,"");readAloud(r);saveProgress(r);
+  }catch(e){$("summary").textContent="Shrnutí se nepodařilo vytvořit, ale dnešní hodina je započítaná.";}
+}
+function sendText(){
+  const t=$("txt").value.trim();if(!t||!active||busy)return;
+  $("txt").value="";add("u",t);teacherTurn(t);
+}
+$("start").onclick=start;
+$("end").onclick=finish;
+$("send").onclick=sendText;
+$("txt").addEventListener("keydown",e=>{if(e.key==="Enter")sendText();});
+$("mic").onclick=()=>{
+  if(!dict)return;
+  if(dict.active()){micPaused=true;dict.stop().catch(()=>{});return;}
+  micPaused=false;clearIn();
+  dict.start({language:"en"}).catch(()=>status("Mikrofon se nepodařilo spustit, zkuste to znovu."));
+};
+let bc=null;
+function beep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!bc)bc=new C();if(bc.state==="suspended")bc.resume();const t=bc.currentTime;[[660,0],[990,.15]].forEach(([f,d])=>{const o=bc.createOscillator(),g=bc.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.17);o.connect(g);g.connect(bc.destination);o.start(t+d);o.stop(t+d+.2);});}catch(e){}}
+let TM={turn:0,first:0,last:0,flush:0};
+let pendingBeep=false;
+function yourTurn(){
+  TM.turn=Date.now();TM.first=0;TM.last=0;
+  if(!active)return;
+  if(micPaused||!dict){listen();return;}
+  const needStart=!dict.active();
+  listen();
+  if(!needStart){turnBeep();return;}
+  pendingBeep=true;tryMic();
+  setTimeout(()=>{if(pendingBeep){pendingBeep=false;turnBeep();}},1500);
+}
+function turnBeep(){const v=($("turnbeep")||{}).value;if(v!=="off")beep();}
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!bc)bc=new C();if(bc.state==="suspended")bc.resume();}catch(e){}},{passive:true}));
+function tryMic(){
+  if(!active||!dict||micPaused||dict.active())return;
+  dict.start({language:"en"}).catch(()=>{pendingBeep=false;beep();status("Váš tah: stiskněte mezerník nebo klepněte kamkoliv a mluvte anglicky.");});
+}
+function reviveMic(){if(active&&dict&&!micPaused&&!dict.active())dict.start({language:"en"}).catch(()=>{});}
+document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("button,input,select"))return;reviveMic();});
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="INPUT"){e.preventDefault();reviveMic();}});
+// ---- Napojení mimo claude.ai: Apps Script proxy + rozpoznávání řeči v prohlížeči ----
+// ---- HOST: vše jen v tomto prohlížeči, Gemini přes váš vlastní klíč ----
+const GEMINI_MODEL="gemini-3.5-flash-lite";
+function getKey(){try{return localStorage.getItem("hostGeminiKey")||"";}catch(e){return "";}}
+function refreshKeyUI(){const has=!!getKey();$("keyform").classList.toggle("hide",has);$("keyok").classList.toggle("hide",!has);}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function geminiChat(messages){
+  const sig=curAbort?curAbort.signal:undefined;
+  const key=getKey();
+  if(!key)throw new Error("Chybí klíč Gemini. Vložte ho nahoře v nastavení.");
+  const contents=messages.slice(-40).map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:String(m.content||"").slice(0,4000)}]}));
+  const MODES=[{thinkingConfig:{thinkingBudget:0}},{thinkingConfig:{thinkingLevel:"minimal"}},{}];
+  let mode=Number(localStorage.getItem("hostThinkMode")||0);if(!(mode>=0&&mode<MODES.length))mode=0;
+  const startMode=mode;let res=null,attempt=0;
+  while(attempt<3){
+    try{
+      res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODEL+":generateContent",{
+        method:"POST",signal:sig,headers:{"Content-Type":"application/json","x-goog-api-key":key},
+        body:JSON.stringify({contents:contents,generationConfig:Object.assign({maxOutputTokens:1500,temperature:0.7},MODES[mode])})
+      });
+    }catch(e){
+      if(e&&e.name==="AbortError")throw e;
+      if(attempt<1){attempt++;await sleep(1200);continue;}
+      throw new Error("Nepodařilo se spojit s Gemini. Zkontrolujte internet.");
+    }
+    if(res.status===400&&mode<MODES.length-1){mode++;continue;}
+    if(res.status===429||res.status>=500){await sleep(1500*(attempt+1));attempt++;continue;}
+    break;
+  }
+  let data={};try{data=await res.json();}catch(e){}
+  if(!res.ok){
+    let msg=(data.error&&data.error.message)||("Chyba "+res.status);
+    if(/api key/i.test(msg)||res.status===403)msg="Klíč Gemini není platný nebo nemá oprávnění. Zkontrolujte ho. ("+msg+")";
+    else if(res.status===429)msg="Překročen limit Gemini zdarma. Zkuste to později.";
+    throw new Error(msg);
+  }
+  if(mode!==startMode){try{localStorage.setItem("hostThinkMode",String(mode));}catch(e){}}
+  const parts=(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts)||[];
+  const text=parts.map(p=>p.text||"").join("");
+  if(!text)throw new Error("Gemini nevrátil žádnou odpověď.");
+  return text;
+}
+function loadLocalHist(){
+  try{const h=JSON.parse(localStorage.getItem("hostHist")||"null");if(h&&typeof h==="object")return {mistakes:h.mistakes||[],words:h.words||[],days:h.days||[]};}catch(e){}
+  return {mistakes:[],words:[],days:[]};
+}
+function saveLocalLesson(l){
+  const clip=(x,n)=>String(x||"").slice(0,n),h=loadLocalHist();
+  const newM=(l.mistakes||[]).slice(0,10).map(x=>({w:clip(x.wrong,70),r:clip(x.right,70),n:clip(x.note,80)})).filter(x=>x.w&&x.r);
+  const seen={};
+  h.mistakes=newM.concat(h.mistakes).filter(x=>{const k=(x.w+"|"+x.r).toLowerCase();if(seen[k])return false;seen[k]=1;return true;}).slice(0,25);
+  const newW=(l.words||[]).slice(0,6).map(x=>({en:clip(x.en,40),cz:clip(x.cz,40)})).filter(x=>x.en);
+  const sw={};
+  h.words=newW.concat(h.words).filter(x=>{const k=x.en.toLowerCase();if(sw[k])return false;sw[k]=1;return true;}).slice(0,30);
+  const d=clip(l.date,12);if(d&&h.days.indexOf(d)<0)h.days.push(d);h.days=h.days.slice(-300);
+  try{localStorage.setItem("hostHist",JSON.stringify(h));}catch(e){}
+}
+async function callProxy(body){
+  const a=body.action||"chat";
+  if(a==="getHistory")return loadLocalHist();
+  if(a==="saveLesson"){saveLocalLesson(body.lesson||{});return {ok:true};}
+  if(a==="getCards"||a==="saveCards")return {ok:true};
+  return {text:await geminiChat(body.messages||[])};
+}
+async function proxySample(messages){const j=await callProxy({messages});return {text:j.text};}
+// ---- historie chyb (ukládá Apps Script) ----
+let hist={mistakes:[],words:[],days:[]};
+function mergeDays(arr){
+  try{const d=loadDays();let ch=false;(arr||[]).forEach(x=>{if(!d.includes(x)){d.push(x);ch=true;}});if(ch)localStorage.setItem("hostDays",JSON.stringify(d));}catch(e){}
+  showStreak();
+}
+function showHistInfo(){$("histinfo").textContent=hist.mistakes&&hist.mistakes.length?("Z minulých hodin si pamatuji "+hist.mistakes.length+" chyb k procvičení."):"";}
+async function loadHistory(){
+  try{const j=await callProxy({action:"getHistory"});hist={mistakes:j.mistakes||[],words:j.words||[],days:j.days||[]};mergeDays(hist.days);}catch(e){}
+  showHistInfo();
+}
+async function saveProgress(summaryText){
+  try{
+    const r=await ask('Here is the summary you wrote for the learner:\n'+String(summaryText||"").replace(/\{\{|\}\}/g,"")+'\n\nNow return ONLY a JSON object, no markdown fences and no other text, shaped exactly like {"mistakes":[{"wrong":"...","right":"...","note":"short Czech note"}],"words":[{"en":"...","cz":"..."}]}. "mistakes" lists up to 8 mistakes you actually corrected in this lesson (the wrong and the corrected English version only, never pronunciation). "words" must contain exactly the new English words or phrases listed under the heading Nová slovíčka in your summary (up to 3), not the examples from the other parts with their Czech translation. Do not use curly braces inside the text values.');
+    const j=JSON.parse(r.replace(/```json|```/g,"").trim());
+    offerWords(j.words);
+    await callProxy({action:"saveLesson",lesson:{date:today(),mistakes:j.mistakes||[],words:j.words||[]}});
+  }catch(e){}
+}
+function makeDictation(){
+  const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SRc)return null;
+  let rec=null,on=false,stopping=false,hp=()=>{},hf=()=>{},hs=()=>{};
+  return {
+    active:()=>on,
+    onPartial:f=>{hp=f;},onFinal:f=>{hf=f;},onState:f=>{hs=f;},
+    start(o){
+      if(on)return Promise.resolve();
+      return new Promise((res,rej)=>{
+        try{
+          const r=new SRc();rec=r;r.lang=(o&&o.language==="en")?"en-US":((o&&o.language)||"en-US");
+          r.continuous=true;r.interimResults=true;stopping=false;
+          r.onstart=()=>{on=true;hs({state:"listening"});res();};
+          r.onresult=ev=>{
+            if(rec!==r||!on)return;
+            let interim="";
+            for(let i=ev.resultIndex;i<ev.results.length;i++){
+              const t=ev.results[i][0].transcript;
+              if(ev.results[i].isFinal)hf({text:t,conf:ev.results[i][0].confidence});else interim+=t;
+            }
+            if(interim)hp({text:interim});
+          };
+          r.onerror=ev=>{
+            if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){on=false;hs({state:"idle",reason:"not_granted"});rej({code:"not_granted"});}
+          };
+          r.onend=()=>{if(rec!==r)return;const was=on;on=false;if(was)hs({state:"idle",reason:stopping?"stopped":"ended"});};
+          r.start();
+        }catch(e){rej({code:"unavailable"});}
+      });
+    },
+    stop(){stopping=true;const was=on;on=false;try{if(rec)rec.abort();}catch(e){}rec=null;if(was)hs({state:"idle",reason:"stopped"});return Promise.resolve();}
+  };
+}
+(async()=>{
+  sample=proxySample;
+  dict=makeDictation();
+  setupDict();
+})();
+// ---- SRS karty (opakování s rostoucími odstupy) ----
+const DECKS=[
+ {id:"irr",name:"Nepravidelná slovesa",verbs:true,raw:"be|was / were|been|být;become|became|become|stát se;begin|began|begun|začít;break|broke|broken|rozbít;bring|brought|brought|přinést;build|built|built|stavět;buy|bought|bought|koupit;catch|caught|caught|chytit;choose|chose|chosen|vybrat;come|came|come|přijít;cost|cost|cost|stát (o ceně);cut|cut|cut|řezat;do|did|done|dělat;draw|drew|drawn|kreslit;drink|drank|drunk|pít;drive|drove|driven|řídit;eat|ate|eaten|jíst;fall|fell|fallen|padat;feel|felt|felt|cítit;find|found|found|najít;fly|flew|flown|letět;forget|forgot|forgotten|zapomenout;get|got|got|dostat;give|gave|given|dát;go|went|gone|jít;have|had|had|mít;hear|heard|heard|slyšet;hold|held|held|držet;keep|kept|kept|udržet, mít;know|knew|known|vědět, znát;leave|left|left|odejít, opustit;lend|lent|lent|půjčit někomu;lose|lost|lost|ztratit;make|made|made|vyrobit, udělat;mean|meant|meant|znamenat;meet|met|met|potkat;pay|paid|paid|platit;put|put|put|dát, položit;read|read|read|číst;ride|rode|ridden|jet na kole nebo na koni;ring|rang|rung|zvonit;run|ran|run|běžet;say|said|said|říct;see|saw|seen|vidět;sell|sold|sold|prodat;send|sent|sent|poslat;show|showed|shown|ukázat;sing|sang|sung|zpívat;sit|sat|sat|sedět;sleep|slept|slept|spát;speak|spoke|spoken|mluvit;spend|spent|spent|utratit, strávit;stand|stood|stood|stát;swim|swam|swum|plavat;take|took|taken|vzít;teach|taught|taught|učit;tell|told|told|říct, vyprávět;think|thought|thought|myslet;throw|threw|thrown|hodit;understand|understood|understood|rozumět;wake|woke|woken|vzbudit se;wear|wore|worn|nosit oblečení;win|won|won|vyhrát;write|wrote|written|psát"},
+ {id:"travel",name:"Cestování",raw:"ticket|lístek;luggage|zavazadla;passport|cestovní pas;boarding pass|palubní vstupenka;gate|brána odbavení;departure|odlet, odjezd;arrival|příjezd, přílet;delay|zpoždění;flight|let;platform|nástupiště;timetable|jízdní řád;return ticket|zpáteční jízdenka;single ticket|jednosměrná jízdenka;reservation|rezervace;to book|rezervovat;customs|celnice;sightseeing|prohlídka památek;souvenir|suvenýr;suitcase|kufr;hostel|ubytovna;double room|dvoulůžkový pokoj;check-in|odbavení, ubytování;check-out|odhlášení z pokoje;exchange rate|směnný kurz;driving licence|řidičský průkaz;to rent a car|půjčit si auto;seat|sedadlo;lost property|ztráty a nálezy;direction|směr;to get lost|zabloudit;tourist|turista"},
+ {id:"food",name:"Jídlo a restaurace",raw:"menu|jídelní lístek;starter|předkrm;main course|hlavní chod;dessert|zákusek, dezert;bill|účet;tip|spropitné;waiter|číšník;to order|objednat;vegetarian|vegetarián;allergy|alergie;raw|syrový;fried|smažený;grilled|grilovaný;boiled|vařený;baked|pečený;spicy|pálivý, kořeněný;sweet|sladký;sour|kyselý;bitter|hořký;breakfast|snídaně;lunch|oběd;dinner|večeře;snack|svačina;ingredient|přísada;recipe|recept;leftovers|zbytky jídla;to taste|ochutnat;hungry|hladový;thirsty|žíznivý;a bottle of wine|láhev vína"},
+ {id:"work",name:"Práce a kancelář",raw:"colleague|kolega;boss|šéf;meeting|schůzka, porada;deadline|termín odevzdání;salary|plat;contract|smlouva;job interview|pracovní pohovor;CV|životopis;to apply for a job|ucházet se o práci;to hire|zaměstnat;to fire|vyhodit;to resign|dát výpověď;promotion|povýšení;employee|zaměstnanec;employer|zaměstnavatel;manager|vedoucí;customer|zákazník;client|klient;invoice|faktura;report|zpráva;to attend|zúčastnit se;to schedule|naplánovat;to cancel|zrušit;to postpone|odložit;overtime|přesčas;day off|volno;team|tým;task|úkol;goal|cíl;skill|dovednost;experience|zkušenost;remote work|práce na dálku;business trip|služební cesta"},
+ {id:"shop",name:"Nakupování",raw:"price|cena;discount|sleva;sale|výprodej;receipt|účtenka;cash|hotovost;credit card|kreditní karta;change|drobné, vrácené peníze;size|velikost;to try on|vyzkoušet si;fitting room|zkušební kabinka;cheap|levný;expensive|drahý;to afford|dovolit si;refund|vrácení peněz;to return|vrátit;basket|košík;queue|fronta;shop assistant|prodavač;delivery|doručení;in stock|skladem;out of stock|vyprodáno;bargain|výhodná koupě;brand|značka;quality|kvalita;warranty|záruka;shopping centre|nákupní centrum;bag|taška;wallet|peněženka;to compare|porovnat"},
+ {id:"health",name:"Zdraví a lékař",raw:"headache|bolest hlavy;fever|horečka;cough|kašel;cold|nachlazení;sore throat|bolest v krku;stomachache|bolest žaludku;pain|bolest;injury|zranění;appointment|objednání, schůzka;prescription|recept na lék;medicine|lék;pharmacy|lékárna;symptom|příznak;rash|vyrážka;to feel sick|být nevolno;dizzy|závrať;blood pressure|krevní tlak;to recover|uzdravit se;ambulance|sanitka;emergency|pohotovost, nouze;to sprain|vyvrtnout;to bleed|krvácet;broken bone|zlomená kost;to swell|oteknout;dentist|zubař;toothache|bolest zubu;check-up|preventivní prohlídka;vaccine|očkování;health insurance|zdravotní pojištění;healthy|zdravý;ill|nemocný"},
+ {id:"home",name:"Doma a bydlení",raw:"flat|byt;house|dům;rent|nájem;landlord|pronajímatel;tenant|nájemník;furniture|nábytek;bedroom|ložnice;bathroom|koupelna;kitchen|kuchyně;living room|obývací pokoj;garden|zahrada;floor|podlaha, patro;ceiling|strop;stairs|schody;lift|výtah;neighbour|soused;to move house|stěhovat se;key|klíč;electricity bill|účet za elektřinu;heating|topení;to clean|uklízet;to wash up|umýt nádobí;washing machine|pračka;fridge|lednice;oven|trouba;shelf|police;curtain|záclona, závěs;mortgage|hypotéka;to decorate|vymalovat, zařídit"},
+ {id:"weather",name:"Počasí a příroda",raw:"sunny|slunečno;cloudy|zataženo;rainy|deštivý;windy|větrno;foggy|mlhavo;storm|bouřka;thunder|hrom;lightning|blesk;snow|sníh;ice|led;humid|vlhký;freezing|mrznoucí, ledový;heatwave|vlna veder;forecast|předpověď;temperature|teplota;degree|stupeň;drought|sucho;flood|záplava;breeze|vánek;shower|přeháňka;mild|mírný;frost|mráz;rainbow|duha;puddle|kaluž;umbrella|deštník;to pour|lít, pršet hustě;season|roční období;climate|podnebí;cool|chladný"},
+ {id:"people",name:"Rodina a vztahy",raw:"parents|rodiče;siblings|sourozenci;grandparents|prarodiče;aunt|teta;uncle|strýc;cousin|bratranec, sestřenice;nephew|synovec;niece|neteř;husband|manžel;wife|manželka;partner|partner;best friend|nejlepší přítel;to get married|vzít se;to get divorced|rozvést se;engaged|zasnoubený;single|svobodný;pregnant|těhotná;baby|miminko;toddler|batole;teenager|teenager;adult|dospělý;relative|příbuzný;in-laws|příbuzní z manželovy strany;stepmother|nevlastní matka;to grow up|vyrůst;to look like|vypadat jako;to take after|být po někom;to get on with|vycházet s;to fall in love|zamilovat se;to break up|rozejít se;to argue|hádat se;to trust|věřit"},
+ {id:"phrases",name:"Užitečné fráze",raw:"How much is it?|Kolik to stojí?;Could you repeat that?|Můžete to zopakovat?;I do not understand|Nerozumím;Could you speak more slowly?|Můžete mluvit pomaleji?;What does it mean?|Co to znamená?;How do you say it in English?|Jak se to řekne anglicky?;I am looking for...|Hledám...;Can I have the bill, please?|Můžu prosit účet?;Excuse me|Promiňte, prosím vás;I am sorry|Omlouvám se;It does not matter|To nevadí;I would like...|Chtěl bych...;Just a moment|Chviličku;Nice to meet you|Rád vás poznávám;What do you do?|Čím se živíte?;Where are you from?|Odkud jste?;I am on my way|Jsem na cestě;I am running late|Zpožďuji se;Take your time|Nespěchejte;Let me think|Nechte mě přemýšlet;I agree|Souhlasím;I am not sure|Nejsem si jistý;That sounds great|To zní skvěle;What is the matter?|Co se děje?;Can you help me?|Můžete mi pomoct?;I have no idea|Nemám tušení;See you later|Uvidíme se později;Have a nice day|Hezký den;No problem|Žádný problém"},
+ {id:"phrasal",name:"Frázová slovesa",raw:"give up|vzdát se;look for|hledat;look after|starat se o;find out|zjistit;turn on|zapnout;turn off|vypnout;put on|obléct si;take off|sundat, vzlétnout;get up|vstát;wake up|probudit se;come back|vrátit se;go on|pokračovat;pick up|zvednout, vyzvednout;sit down|posadit se;stand up|vstát;run out of|vyčerpat zásoby;set up|založit, nastavit;break down|porouchat se;check in|odbavit se;fill in|vyplnit;work out|vyřešit, cvičit;throw away|vyhodit;figure out|přijít na to;hurry up|pospíšit si;look forward to|těšit se na;deal with|vypořádat se s;get along|vycházet spolu;take care of|postarat se o;call off|zrušit;put off|odložit;bring up|vychovat, nadnést téma"}
+];
+DECKS.forEach(d=>{d.items=d.raw.split(";").map(x=>x.split("|"));});
+function deckCard(d,it){
+  const base={due:Date.now(),ts:0,ivl:0,ease:2.5,reps:0,lapses:0};
+  if(d.verbs)return Object.assign({id:"irr:"+it[0].toLowerCase(),deck:"irr",en:it[0],cz:it[3],front:it[0]+" ("+it[3]+")",back:it[1]+" – "+it[2],say:it[0]+", "+it[1].replace(" / ",", ")+", "+it[2],sayFront:it[0]},base);
+  return Object.assign({id:d.id+":"+it[0].toLowerCase(),deck:d.id,en:it[0],cz:it[1]},base);
+}
+function loadCards(){try{return (JSON.parse(localStorage.getItem("hostCards")||"[]")||[]).filter(c=>c.deck!=="mistakes");}catch(e){return [];}}
+function saveCards(c){try{localStorage.setItem("hostCards",JSON.stringify(c));}catch(e){}}
+function inDeck(c,deck){return !deck||(deck==="lesson"?!c.deck:c.deck===deck);}
+function dueCards(deck){const t=Date.now();return loadCards().filter(c=>c.due<=t&&inDeck(c,deck)).sort((a,b)=>a.due-b.due);}
+function loadDead(){try{return JSON.parse(localStorage.getItem("hostDead")||"{}")||{};}catch(e){return {};}}
+function saveDead(d){try{localStorage.setItem("hostDead",JSON.stringify(d));}catch(e){}}
+function cleanWords(words){
+  const cards=loadCards(),dead=loadDead(),have={},haveEn={};
+  cards.forEach(c=>{have[c.id]=1;haveEn[String(c.en||"").toLowerCase()]=1;});
+  const out=[],seen={};
+  (words||[]).forEach(w=>{
+    const en=String((w&&w.en)||"").trim(),cz=String((w&&w.cz)||"").trim();
+    if(!en||!cz)return;
+    if(/[.!?]/.test(en)||en.split(/\s+/).length>3)return;
+    const id=en.toLowerCase();
+    if(have[id]||haveEn[id]||dead[id]||seen[id])return;
+    seen[id]=1;out.push({en:en,cz:cz});
+  });
+  return out;
+}
+let pendingWords=[];
+function offerWords(words){
+  pendingWords=cleanWords(words);
+  const box=$("wordPick"),list=$("wordList");list.innerHTML="";
+  if(!pendingWords.length){box.classList.add("hide");$("cardNote").textContent="Žádná nová slovíčka k přidání.";return;}
+  $("cardNote").textContent="";
+  pendingWords.forEach((w,i)=>{
+    const l=document.createElement("label");l.className="wordopt";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.dataset.i=String(i);
+    const sp=document.createElement("span");sp.textContent=w.en+" – "+w.cz;
+    l.appendChild(cb);l.appendChild(sp);list.appendChild(l);
+  });
+  box.classList.remove("hide");
+}
+function addWords(words){
+  const list=cleanWords(words);if(!list.length)return 0;
+  const cards=loadCards();
+  list.forEach(w=>{cards.push({id:w.en.toLowerCase(),en:w.en,cz:w.cz,due:Date.now(),ts:0,ivl:0,ease:2.5,reps:0,lapses:0});});
+  saveCards(cards);markDirty();refreshCardCount();return list.length;
+}
+function addFromDeck(deckId,n){
+  const d=DECKS.find(x=>x.id===deckId);if(!d)return 0;
+  const cards=loadCards(),have={},dead=loadDead();cards.forEach(c=>{have[c.id]=1;});let added=0;
+  for(const it of d.items){
+    if(added>=n)break;
+    const c=deckCard(d,it);
+    if(have[c.id]||dead[c.id]||dead[String(c.en).toLowerCase()])continue;
+    cards.push(c);have[c.id]=1;added++;
+  }
+  if(added){saveCards(cards);markDirty();}
+  refreshCardCount();return added;
+}
+function refreshCardCount(){
+  const n=dueCards().length;
+  ["openCards","openCards2"].forEach(id=>{const b=$(id);if(!b)return;b.classList.remove("hide");b.innerHTML=ICO_CARDS+"Karty"+(n?" ("+n+")":"");});
+}
+function scheduleOld(c,q){
+  const n=Object.assign({},c);n.ts=Date.now();
+  if(q===0){n.lapses=(n.lapses||0)+1;n.reps=0;n.ivl=0;n.ease=Math.max(1.3,n.ease-0.2);n.due=Date.now()+10*60000;}
+  else{
+    if(q===1){n.ease=Math.max(1.3,n.ease-0.15);n.ivl=n.reps===0?1:Math.max(1,n.ivl*1.2);}
+    else if(q===2){n.ivl=n.reps===0?1:(n.reps===1?3:n.ivl*n.ease);}
+    else{n.ease=n.ease+0.15;n.ivl=n.reps===0?3:Math.max(n.ivl+1,n.ivl*n.ease*1.3);}
+    n.ivl=Math.round(n.ivl*10)/10;n.reps++;n.due=Date.now()+n.ivl*86400000;
+  }
+  return n;
+}
+// ---- FSRS (moderní plánování opakování) ----
+const FSRS_DEF=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+const PARK="hostParams",PARTK="hostParamsT",LOGK="hostLog";
+function fclamp(x,a,b){return Math.min(b,Math.max(a,x));}
+function loadParamsRaw(){try{const p=JSON.parse(localStorage.getItem(PARK)||"null");if(Array.isArray(p)&&p.length===21&&p.every(x=>typeof x==="number"&&isFinite(x)))return p;}catch(e){}return null;}
+function fsrsParams(){return loadParamsRaw()||FSRS_DEF;}
+function paramsTime(){try{return Number(localStorage.getItem(PARTK)||0)||0;}catch(e){return 0;}}
+function saveParams(p){try{if(p)localStorage.setItem(PARK,JSON.stringify(p));else localStorage.removeItem(PARK);localStorage.setItem(PARTK,String(Date.now()));}catch(e){}}
+function retention(){return fclamp(Number($("retention").value)||0.9,0.7,0.97);}
+function fsrsFactor(w){return Math.pow(0.9,-1/w[20])-1;}
+function fsrsR(w,t,S){return Math.pow(1+fsrsFactor(w)*t/S,-w[20]);}
+function fsrsInterval(w,S,r){return S/fsrsFactor(w)*(Math.pow(r,-1/w[20])-1);}
+function fsrsD0(w,G){return w[4]-Math.exp(w[5]*(G-1))+1;}
+function fsrsNextD(w,D,G){const d1=D+(-w[6]*(G-3))*(10-D)/9;return fclamp(w[7]*fsrsD0(w,4)+(1-w[7])*d1,1,10);}
+function fsrsNext(w,st,t,G){
+  if(!st)return {s:fclamp(w[G-1],0.01,36500),d:fclamp(fsrsD0(w,G),1,10)};
+  const S=st.s,D=st.d,R=fsrsR(w,t,S);let S2;
+  if(t<1){S2=S*Math.exp(w[17]*(G-3+w[18]))*Math.pow(S,-w[19]);if(G>=2)S2=Math.max(S2,S);}
+  else if(G===1){S2=Math.min(w[11]*Math.pow(D,-w[12])*(Math.pow(S+1,w[13])-1)*Math.exp(w[14]*(1-R)),S/Math.exp(w[17]*w[18]));}
+  else{S2=S*(1+Math.exp(w[8])*(11-D)*Math.pow(S,-w[9])*(Math.exp(w[10]*(1-R))-1)*(G===2?w[15]:1)*(G===4?w[16]:1));}
+  return {s:fclamp(S2,0.01,36500),d:fsrsNextD(w,D,G)};
+}
+function fsrsState(c){
+  if(c.s>0&&c.d>0)return {s:c.s,d:c.d,last:c.last||((c.due||Date.now())-(c.ivl||1)*86400000)};
+  if(c.reps>0&&c.ivl>0){const ease=c.ease||2.5;return {s:Math.max(0.5,c.ivl),d:fclamp(5+(2.5-ease)*3.3,1,10),last:(c.due||Date.now())-c.ivl*86400000};}
+  return null;
+}
+function fsrsIntervals(c,now){
+  const w=fsrsParams(),st=fsrsState(c),r=retention();
+  const t=st?Math.max(0,(now-st.last)/86400000):0;
+  const out={};
+  for(let G=1;G<=4;G++){const ns=fsrsNext(w,st,t,G);out[G]={s:ns.s,d:ns.d,I:fsrsInterval(w,ns.s,r)};}
+  const minI=st?(c.ivl||0)+1:1;let prev=0;
+  for(let G=2;G<=4;G++){let d=Math.max(1,Math.round(out[G].I));d=Math.max(d,minI);if(G>2)d=Math.max(d,prev+1);d=Math.min(d,36500);out[G].days=d;prev=d;}
+  return out;
+}
+function scheduleFsrs(c,q){
+  const now=Date.now(),G=q+1,n=Object.assign({},c),x=fsrsIntervals(c,now)[G];
+  n.ts=now;n.s=Math.round(x.s*1000)/1000;n.d=Math.round(x.d*1000)/1000;n.last=now;
+  if(G===1){n.lapses=(n.lapses||0)+(fsrsState(c)?1:0);n.reps=0;n.ivl=0;n.due=now+10*60000;}
+  else{n.ivl=x.days;n.reps=(n.reps||0)+1;n.due=now+x.days*86400000;}
+  return n;
+}
+function schedule(c,q){return $("srsalgo").value==="old"?scheduleOld(c,q):scheduleFsrs(c,q);}
+// ---- historie odpovědí ----
+const LOG_BASE=1577836800000;
+function loadLog(){try{return JSON.parse(localStorage.getItem(LOGK)||"[]")||[];}catch(e){return [];}}
+function saveLog(l){try{localStorage.setItem(LOGK,JSON.stringify(l.slice(-5000)));}catch(e){}}
+function logReview(id,t,g){const l=loadLog();l.push([id,t,g]);saveLog(l);}
+function encodeLog(l){return l.slice(-3000).map(e=>[e[0],Math.round((e[1]-LOG_BASE)/1000),e[2]]);}
+function decodeLog(rows){return (rows||[]).filter(r=>Array.isArray(r)&&r.length===3).map(r=>[r[0],LOG_BASE+r[1]*1000,r[2]]);}
+function mergeLogs(a,b){const m={};a.concat(b).forEach(e=>{m[e[0]+"|"+Math.round(e[1]/1000)]=e;});return Object.keys(m).map(k=>m[k]).sort((x,y)=>x[1]-y[1]).slice(-5000);}
+// ---- optimalizace parametrů podle historie ----
+const OPT_IDX=[0,1,2,3,4,8,9,10,11,20];
+const OPT_LO={0:0.01,1:0.01,2:0.01,3:0.01,4:1,8:0,9:0,10:0.05,11:0.1,20:0.1};
+const OPT_HI={0:5,1:5,2:10,3:30,4:10,8:3,9:0.8,10:2,11:5,20:0.8};
+function hashId(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
+function seqsFromLog(log){
+  const by={};
+  log.slice().sort((a,b)=>a[1]-b[1]).forEach(e=>{(by[e[0]]=by[e[0]]||[]).push([e[1],e[2]]);});
+  return Object.keys(by).map(id=>({id:id,seq:by[id].map((x,i)=>({dt:i?(x[0]-by[id][i-1][0])/86400000:0,g:x[1]}))}));
+}
+function lossOf(w,seqs){
+  let sum=0,n=0;
+  for(const q of seqs){
+    let st=null;
+    for(let i=0;i<q.length;i++){
+      const r=q[i];
+      if(st&&r.dt>=1){const R=fclamp(fsrsR(w,r.dt,st.s),0.0001,0.9999),y=r.g>1?1:0;sum+=-(y*Math.log(R)+(1-y)*Math.log(1-R));n++;}
+      st=fsrsNext(w,st,st?r.dt:0,r.g);
+    }
+  }
+  return {sum:sum,n:n};
+}
+function objective(w,seqs){
+  const L=lossOf(w,seqs);let reg=0;
+  OPT_IDX.forEach(i=>{const sc=(OPT_HI[i]-OPT_LO[i])/4;reg+=Math.pow((w[i]-FSRS_DEF[i])/sc,2);});
+  return L.sum+3*reg;
+}
+async function fitParams(seqs,start,onStep){
+  let w=start.slice(),f=objective(w,seqs);const step={};
+  OPT_IDX.forEach(i=>{step[i]=(OPT_HI[i]-OPT_LO[i])*0.1;});
+  for(let it=0;it<60;it++){
+    let improved=false;
+    for(const i of OPT_IDX){
+      for(const dir of [1,-1]){
+        const c=w.slice();c[i]=fclamp(w[i]+dir*step[i],OPT_LO[i],OPT_HI[i]);
+        if(c[i]===w[i])continue;
+        const fc=objective(c,seqs);
+        if(fc<f-1e-9){w=c;f=fc;improved=true;break;}
+      }
+    }
+    if(!improved)OPT_IDX.forEach(i=>{step[i]*=0.5;});
+    if(it%3===0){if(onStep)onStep(it/60);await new Promise(r=>setTimeout(r,0));}
+    if(OPT_IDX.every(i=>step[i]<(OPT_HI[i]-OPT_LO[i])*0.002))break;
+  }
+  return w;
+}
+function usableCount(log){return seqsFromLog(log).reduce((n,q)=>n+q.seq.filter((r,i)=>i>0&&r.dt>=1).length,0);}
+async function runOptimizer(){
+  const msg=$("fsrsMsg"),btn=$("fsrsOpt");
+  const all=seqsFromLog(loadLog()),usable=usableCount(loadLog());
+  if(usable<200){msg.textContent="Zatím málo dat: máte "+usable+" použitelných odpovědí, potřeba je aspoň 200 (počítají se odpovědi na kartu po alespoň jednom dni od předchozí).";return;}
+  btn.disabled=true;msg.textContent="Optimalizuji… 0 %";
+  try{
+    const train=all.filter(q=>hashId(q.id)%5!==0).map(q=>q.seq),test=all.filter(q=>hashId(q.id)%5===0).map(q=>q.seq);
+    const cur=fsrsParams(),Lc=lossOf(cur,test);
+    if(Lc.n<30){msg.textContent="Zatím málo odpovědí na ověření výsledku (ověřovací část má "+Lc.n+", potřeba aspoň 30). Zkuste to později.";btn.disabled=false;return;}
+    const w1=await fitParams(train,FSRS_DEF.slice(),k=>{msg.textContent="Optimalizuji… "+Math.round(k*100)+" %";});
+    const Ln=lossOf(w1,test),a=Lc.sum/Lc.n,b=Ln.sum/Ln.n;
+    if(b<a-0.003){
+      const wAll=await fitParams(all.map(q=>q.seq),w1,null);
+      saveParams(wAll);markDirty();
+      msg.textContent="Hotovo. Na odpovědích, které optimalizátor při učení neviděl, klesla chyba předpovědi z "+a.toFixed(3)+" na "+b.toFixed(3)+". Nové parametry se používají.";
+    }else{
+      msg.textContent="Optimalizace nepřinesla znatelné zlepšení ("+a.toFixed(3)+" → "+b.toFixed(3)+" na ověřovacích odpovědích), proto zůstávají dosavadní parametry.";
+    }
+  }catch(e){msg.textContent="Optimalizace se nezdařila: "+(e&&e.message?e.message:e);}
+  btn.disabled=false;refreshFsrsInfo();
+}
+function refreshFsrsInfo(){
+  const log=loadLog(),w=fsrsParams(),now=Date.now();
+  let n=0,sum=0;
+  loadCards().forEach(c=>{const st=fsrsState(c);if(st){sum+=fsrsR(w,Math.max(0,(now-st.last)/86400000),st.s);n++;}});
+  $("fsrsInfo").textContent="Zaznamenaných odpovědí: "+log.length+" (použitelných pro optimalizaci: "+usableCount(log)+" z 200 potřebných). Parametry: "+(loadParamsRaw()?"přizpůsobené vám":"výchozí")+"."+(n?" Odhad, kolik karet si právě pamatujete: "+Math.round(sum/n*100)+" %.":"");
+}
+function resetParams(){
+  if(!confirm("Vrátit výchozí parametry plánování? Historie odpovědí zůstane."))return;
+  saveParams(null);markDirty();$("fsrsMsg").textContent="Výchozí parametry obnoveny.";refreshFsrsInfo();
+}
+function fmtWait(ms){
+  const m=Math.round(ms/60000);if(m<60)return Math.max(1,m)+" min";
+  const d=ms/86400000;if(ms<23.5*3600000)return Math.round(ms/3600000)+" h";if(d<1.5)return "1 d";
+  if(d<30)return Math.round(d)+" d";return Math.round(d/30)+" měs";
+}
+function cardSides(c){
+  if(c.front&&c.back)return {f:c.front,b:c.back,fb:c.sayFront||"",bb:c.say||"",say:c.say||c.en};
+  return c.reps>=2?{f:c.cz,b:c.en,fb:"",bb:c.en,say:c.en}:{f:c.en,b:c.cz,fb:c.en,bb:"",say:c.en};
+}
+function autoRead(){return $("cardauto").value!=="off";}
+function showOnly(id){["setup","session","done","cards","decks","ex"].forEach(x=>$(x).classList.toggle("hide",x!==id));document.body.classList.toggle("cardsMode",id==="cards");document.body.classList.toggle("exMode",id==="ex");try{window.scrollTo({top:0});}catch(e){}}
+let cardQueue=[],curCard=null,studyDeck=null;
+function sayEn(t){
+  try{
+    speechSynthesis.cancel();
+    const v=pickEn();const u=new SpeechSynthesisUtterance(cleanSpeech(t));
+    u.lang=v?v.lang:"en-US";if(v)u.voice=v;u.rate=Number($("speed").value)||1;speechSynthesis.speak(u);
+  }catch(e){}
+}
+function openCardsView(deck){
+  studyDeck=(typeof deck==="string")?deck:null;
+  cardQueue=dueCards(studyDeck).slice(0,30);
+  showOnly("cards");nextCard();
+}
+function nextCard(){
+  $("cardMsg").textContent="";
+  if(!cardQueue.length){
+    curCard=null;$("cardFront").textContent="Hotovo ✓";$("cardBack").classList.add("hide");
+    $("cardShowRow").classList.add("hide");$("cardGrade").classList.add("hide");$("cardSpeak").classList.add("hide");$("cardTools").classList.add("hide");$("cardMn").classList.add("hide");$("cardWd").classList.add("hide");$("cardMnRow").classList.add("hide");$("cardProg").textContent="";
+    const all=loadCards().filter(c=>inDeck(c,studyDeck)).sort((a,b)=>a.due-b.due);
+    $("cardMsg").textContent=all.length?("Další karta za "+fmtWait(Math.max(0,all[0].due-Date.now()))+". Nová slovíčka přidáte v ➕ Témata."):"Zatím tu nejsou žádné karty. Přidejte si je v ➕ Témata.";
+    refreshCardCount();return;
+  }
+  curCard=cardQueue.shift();
+  const sd=cardSides(curCard);
+  $("cardFront").textContent=sd.f;$("cardBack").textContent=sd.b;
+  $("cardBack").classList.add("hide");$("cardGrade").classList.add("hide");$("cardMn").classList.add("hide");$("cardWd").classList.add("hide");$("cardMnRow").classList.add("hide");
+  $("cardShowRow").classList.remove("hide");$("cardSpeak").classList.remove("hide");$("cardTools").classList.remove("hide");
+  $("cardProg").textContent="Zbývá "+(cardQueue.length+1);
+  if(sd.fb&&autoRead())sayEn(sd.fb);
+}
+function revealCard(){
+  if(!curCard)return;
+  $("cardBack").classList.remove("hide");$("cardShowRow").classList.add("hide");$("cardGrade").classList.remove("hide");
+  $("cardMnRow").classList.remove("hide");updateMnUI();
+  const names=["Znovu","Těžké","Dobře","Snadné"];
+  document.querySelectorAll("#cardGrade button").forEach(b=>{
+    const q=Number(b.dataset.q);b.textContent=names[q]+" · "+fmtWait(schedule(curCard,q).due-Date.now());
+  });
+  const sd=cardSides(curCard);if(sd.bb&&autoRead())sayEn(sd.bb);
+}
+function gradeCard(q){
+  if(!curCard)return;
+  logReview(curCard.id,Date.now(),q+1);
+  const upd=schedule(curCard,q),all=loadCards();
+  const i=all.findIndex(c=>c.id===upd.id);if(i>=0)all[i]=upd;else all.push(upd);
+  saveCards(all);markDirty();
+  if(q===0)cardQueue.splice(Math.min(3,cardQueue.length),0,upd);
+  nextCard();
+}
+function setMn(id,txt){
+  const all=loadCards(),i=all.findIndex(x=>x.id===id);if(i<0)return;
+  if(txt)all[i].mn=txt;else delete all[i].mn;
+  all[i].ts=Date.now();saveCards(all);markDirty();
+  if(curCard&&curCard.id===id)curCard=all[i];
+}
+let wdHideId=null;
+function wdEligible(c){return !!c&&!c.front&&c.deck!=="phrases"&&String(c.en||"").trim().split(/\s+/).length<=2;}
+function setWd(id,txt){
+  const all=loadCards(),i=all.findIndex(x=>x.id===id);if(i<0)return;
+  if(txt)all[i].wd=txt;else delete all[i].wd;
+  all[i].ts=Date.now();saveCards(all);markDirty();
+  if(curCard&&curCard.id===id)curCard=all[i];
+}
+function wdPrompt(c){
+  return "You help a Czech learner understand the structure of an English word. Word: "+c.en+" (Czech meaning: "+c.cz+"). Break the word into its parts (prefix, root, suffix, or the words of a compound) and explain each part in Czech. Then add two or three related English words built from the same parts, each with a Czech translation. Use plain text and at most four short lines in exactly this form:\nRozklad: <part> (<Czech meaning>) + <part> (<Czech meaning>)\nVýznam: <how the parts give the meaning, one short Czech sentence>\nPříbuzná slova: <word> – <Czech>, <word> – <Czech>\nIf the word is short and basic and has no useful structure, write only the line 'Bez rozkladu: základní slovo.' and, if there are any, one line 'Příbuzná slova: ...'.";
+}
+async function genWd(){
+  if(!curCard)return;
+  const c=curCard,b=$("cardWdGen");
+  if(c.wd&&wdHideId===c.id){wdHideId=null;updateMnUI();return;}
+  b.disabled=true;b.textContent="Rozkládám…";$("cardMsg").textContent="";
+  try{
+    const r=await callProxy({messages:[{role:"user",content:wdPrompt(c)}]});
+    const txt=String(r.text||"").replace(/\*\*/g,"").trim();
+    if(!txt)throw new Error("prázdná odpověď");
+    setWd(c.id,txt);wdHideId=null;
+  }catch(e){$("cardMsg").textContent="Rozklad se nepodařilo vytvořit: "+(e&&e.message?e.message:e);}
+  b.disabled=false;
+  if(curCard&&curCard.id===c.id)updateMnUI();
+}
+function updateMnUI(){
+  const ok=wdEligible(curCard),stored=!!(ok&&curCard.wd),hasWd=stored&&wdHideId!==curCard.id;
+  $("cardWd").textContent=hasWd?curCard.wd:"";$("cardWd").classList.toggle("hide",!hasWd);
+  $("cardWdGen").classList.remove("hide");$("cardWdGen").disabled=!ok;
+  $("cardWdGen").textContent=ok?(hasWd?"🔄 Jiný rozklad":(stored?"🧩 Ukázat rozklad":"🧩 Rozklad slova")):"🧩 Rozklad jen u slov";
+  $("cardWdClose").classList.toggle("hide",!hasWd);
+  const has=!!(curCard&&curCard.mn);
+  $("cardMn").textContent=has?curCard.mn:"";$("cardMn").classList.toggle("hide",!has);
+  $("cardMnGen").textContent=has?"🔄 Jiná pomůcka":"💡 Pomůcka";
+  $("cardMnDel").classList.toggle("hide",!has);
+}
+function mnPrompt(c){
+  if(c.deck==="irr"){
+    return "You help a Czech learner remember an irregular English verb. Verb: "+c.en+" ("+c.cz+"), forms: "+String(c.back||"").replace(/\s*–\s*/g," - ")+". Write ONE short memory aid in Czech (at most two short sentences) that helps remember these irregular forms, for example a sound-alike Czech word or a vivid image. Output exactly one line starting with 'Pomůcka: ' and nothing else.";
+  }
+  return "You help a Czech learner remember an English word with the keyword method. Word: "+c.en+" (Czech meaning: "+c.cz+"). Find a Czech word or short phrase that sounds similar to the English word, then write ONE vivid, slightly funny mental image in Czech (at most two short sentences) that links that Czech sound-alike with the meaning. Output exactly two lines and nothing else. Line 1 starts with 'Zní jako: ' followed by the Czech sound-alike. Line 2 starts with 'Představ si: ' followed by the image.";
+}
+async function genMnemonic(){
+  if(!curCard)return;
+  const c=curCard,b=$("cardMnGen");
+  b.disabled=true;b.textContent="Vymýšlím…";$("cardMsg").textContent="";
+  try{
+    const r=await callProxy({messages:[{role:"user",content:mnPrompt(c)}]});
+    const txt=String(r.text||"").replace(/\*\*/g,"").trim();
+    if(!txt)throw new Error("prázdná odpověď");
+    setMn(c.id,txt);
+  }catch(e){$("cardMsg").textContent="Pomůcku se nepodařilo vytvořit: "+(e&&e.message?e.message:e);}
+  b.disabled=false;
+  if(curCard&&curCard.id===c.id)updateMnUI();
+}
+function editMnemonic(){
+  if(!curCard)return;
+  const v=prompt("Vaše pomůcka ke kartě „"+curCard.en+"“ (ke smazání použijte tlačítko „Smazat pomůcku“):",curCard.mn||"");
+  if(v===null||!String(v).trim())return;
+  setMn(curCard.id,String(v).trim());updateMnUI();
+}
+function deleteCurCard(){
+  if(!curCard)return;
+  if(!confirm("Smazat kartu „"+curCard.en+"“? Už se nebude znovu nabízet."))return;
+  const id=curCard.id;
+  saveCards(loadCards().filter(c=>c.id!==id));
+  const d=loadDead();d[id]=Date.now();d[String(curCard.en).toLowerCase()]=d[id];saveDead(d);markDirty();
+  cardQueue=cardQueue.filter(c=>c.id!==id);refreshCardCount();nextCard();
+}
+function postponeCurCard(){
+  if(!curCard)return;
+  const id=curCard.id,all=loadCards(),i=all.findIndex(c=>c.id===id);
+  if(i>=0){all[i].due=Date.now()+86400000;all[i].ts=Date.now();saveCards(all);markDirty();}
+  cardQueue=cardQueue.filter(c=>c.id!==id);refreshCardCount();nextCard();
+}
+function renderDecks(){
+  const cards=loadCards(),have={},dead=loadDead();cards.forEach(c=>{have[c.id]=1;});
+  const box=$("deckList");box.innerHTML="";
+  const row=(title,sub,addId,studyId,addDisabled)=>{
+    const d=document.createElement("div");d.className="deckrow";
+    const l=document.createElement("div");
+    const b=document.createElement("b");b.textContent=title;
+    const st=document.createElement("div");st.className="status";st.style.minHeight="0";st.textContent=sub;
+    l.appendChild(b);l.appendChild(st);d.appendChild(l);
+    const r=document.createElement("div");r.className="row";
+    if(addId){const a=document.createElement("button");a.type="button";a.dataset.add=addId;a.textContent="+ Přidat";a.disabled=!!addDisabled;r.appendChild(a);}
+    const s2=document.createElement("button");s2.type="button";s2.className="sec";s2.dataset.study=studyId;s2.textContent="Procvičit";r.appendChild(s2);
+    d.appendChild(r);box.appendChild(d);
+  };
+  row("Všechny karty",dueCards().length+" k opakování",null,"all");
+  const lessonCards=cards.filter(c=>!c.deck);
+  row("Slovíčka z hodin",lessonCards.length+" karet · "+dueCards("lesson").length+" k opakování",null,"lesson");
+  DECKS.forEach(d=>{
+    const added=d.items.filter(it=>{const id=deckCard(d,it).id;return have[id]||dead[id]||dead[it[0].toLowerCase()];}).length;
+    row(d.name,"přidáno "+added+" z "+d.items.length+" · "+dueCards(d.id).length+" k opakování",d.id,d.id,added>=d.items.length);
+  });
+}
+// ---- synchronizace karet (Apps Script) ----
+let DECK_INDEX=null,cardsSynced=false,syncT=null;
+function deckIndex(){if(!DECK_INDEX){DECK_INDEX={};DECKS.forEach(d=>d.items.forEach(it=>{const c=deckCard(d,it);DECK_INDEX[c.id]=c;}));}return DECK_INDEX;}
+function hasToken(){return false;}
+function encodeCards(cards){
+  const idx=deckIndex();
+  return cards.map(c=>{
+    const st=[c.id,c.ts||0,Math.round(c.due),c.ivl,Math.round(c.ease*100)/100,c.reps,c.lapses||0];
+    let tail=[];
+    if(c.s>0&&c.d>0)tail=[c.mn||"",c.wd||"",c.s,c.d,Math.round(c.last||0)];
+    else if(c.wd)tail=[c.mn||"",c.wd];
+    else if(c.mn)tail=[c.mn];
+    if(idx[c.id])return st.concat(tail);
+    return st.concat([c.deck||"",c.en||"",c.cz||"",c.front||"",c.back||"",c.say||"",c.sayFront||""]).concat(tail);
+  });
+}
+function decodeCards(rows){
+  const idx=deckIndex(),out=[];
+  (rows||[]).forEach(r=>{
+    if(!Array.isArray(r)||r.length<7||(r.length>=14&&r[7]==="mistakes"))return;
+    const st={ts:r[1],due:r[2],ivl:r[3],ease:r[4],reps:r[5],lapses:r[6]};
+    let o,t;
+    if(r.length<=12){const b=idx[r[0]];if(!b)return;o=Object.assign({},b,st);t=7;}
+    else{
+      o=Object.assign({id:r[0],en:r[8],cz:r[9]},st);
+      if(r[7])o.deck=r[7];if(r[10])o.front=r[10];if(r[11])o.back=r[11];if(r[12])o.say=r[12];if(r[13])o.sayFront=r[13];t=14;
+    }
+    if(r[t])o.mn=r[t];if(r[t+1])o.wd=r[t+1];
+    if(r[t+2]>0&&r[t+3]>0){o.s=r[t+2];o.d=r[t+3];if(r[t+4])o.last=r[t+4];}
+    out.push(o);
+  });
+  return out;
+}
+function mergeCards(local,remote){
+  const m={};local.forEach(c=>{m[c.id]=c;});
+  remote.forEach(r=>{const l=m[r.id];if(!l||(r.ts||0)>(l.ts||0))m[r.id]=r;});
+  return Object.keys(m).map(k=>m[k]);
+}
+async function pullCards(){
+  if(!hasToken())return;
+  try{
+    const j=await callProxy({action:"getCards"});
+    let remote=[],rawLen=0,rdead={},rlog=[],rp=null,rpt=0;
+    if(j.data){try{const raw=JSON.parse(j.data);const rows=Array.isArray(raw)?raw:(raw.c||[]);rdead=Array.isArray(raw)?{}:(raw.d||{});rawLen=rows.length;remote=decodeCards(rows);if(!Array.isArray(raw)){rlog=decodeLog(raw.l);rp=raw.p||null;rpt=raw.pt||0;}}catch(e){}}
+    const ldead=loadDead(),dead=Object.assign({},rdead);
+    Object.keys(ldead).forEach(k=>{if(!(dead[k]>=ldead[k]))dead[k]=ldead[k];});
+    let merged=mergeCards(loadCards(),remote).filter(c=>!(dead[c.id]>=(c.ts||0)));
+    saveCards(merged);saveDead(dead);cardsSynced=true;refreshCardCount();
+    const mlog=mergeLogs(loadLog(),rlog);saveLog(mlog);
+    if(rpt>paramsTime()){try{if(Array.isArray(rp)&&rp.length===21)localStorage.setItem(PARK,JSON.stringify(rp));else localStorage.removeItem(PARK);localStorage.setItem(PARTK,String(rpt));}catch(e){}}
+    const rm={};remote.forEach(r=>{rm[r.id]=r;});
+    const deadDiff=Object.keys(dead).length!==Object.keys(rdead).length;
+    if(deadDiff||mlog.length!==rlog.length||paramsTime()>rpt||rawLen!==merged.length||merged.some(c=>{const r=rm[c.id];return !r||(r.ts||0)!==(c.ts||0)||r.due!==c.due||r.reps!==c.reps;}))await pushCards();
+  }catch(e){}
+}
+async function pushCards(){
+  if(!cardsSynced||!hasToken())return;
+  try{await callProxy({action:"saveCards",data:JSON.stringify({c:encodeCards(loadCards()),d:loadDead(),l:encodeLog(loadLog()),p:loadParamsRaw(),pt:paramsTime()})});}catch(e){}
+}
+function markDirty(){
+  if(!hasToken())return;
+  clearTimeout(syncT);
+  syncT=setTimeout(()=>{if(cardsSynced)pushCards();else pullCards();},2500);
+}
+function openDecksView(){showOnly("decks");renderDecks();refreshFsrsInfo();}
+$("openCards").onclick=()=>openCardsView();$("openCards2").onclick=()=>openCardsView();
+$("cardShow").onclick=revealCard;
+$("fsrsOpt").onclick=runOptimizer;
+$("fsrsReset").onclick=resetParams;
+$("srsalgo").addEventListener("change",refreshFsrsInfo);
+$("cardPostpone").onclick=postponeCurCard;
+$("cardMnGen").onclick=genMnemonic;
+$("cardWdGen").onclick=genWd;
+$("cardMnEdit").onclick=editMnemonic;
+$("cardWdClose").onclick=function(){if(curCard){wdHideId=curCard.id;updateMnUI();}};
+$("cardMnDel").onclick=function(){if(curCard&&curCard.mn&&confirm("Smazat pomůcku ke kartě „"+curCard.en+"“?")){setMn(curCard.id,"");updateMnUI();}};
+$("cardDelete").onclick=deleteCurCard;
+$("cardSpeak").onclick=()=>{if(curCard)sayEn(cardSides(curCard).say);};
+document.querySelectorAll("#cardGrade button").forEach(b=>{b.onclick=()=>gradeCard(Number(b.dataset.q));});
+$("cardsBack").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}showOnly("setup");refreshCardCount();};
+$("cardsDecks").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}openDecksView();};
+$("decksBack").onclick=()=>{showOnly("setup");refreshCardCount();};
+$("deckList").addEventListener("click",ev=>{
+  const t=ev.target;if(!t||!t.dataset)return;
+  if(t.dataset.add){const n=addFromDeck(t.dataset.add,Number($("deckBatch").value)||10);renderDecks();if(!n)return;}
+  else if(t.dataset.study){openCardsView(t.dataset.study==="all"?null:t.dataset.study);}
+});
+$("keysave").onclick=()=>{
+  const k=$("keyin").value.trim();
+  if(k.length<20){$("err").textContent="Klíč vypadá příliš krátký. Zkopírujte ho celý.";return;}
+  try{localStorage.setItem("hostGeminiKey",k);}catch(e){}
+  $("keyin").value="";$("err").textContent="";refreshKeyUI();
+};
+// Odkaz s klíčem: .../host.html#k=KLÍČ uloží klíč do prohlížeče a z adresy ho hned odstraní.
+(function(){try{const m=/[#&]k=([^&]+)/.exec(location.hash||"");if(m){const k=decodeURIComponent(m[1]).trim();if(k.length>=20)localStorage.setItem("hostGeminiKey",k);window.history.replaceState(null,"",location.pathname+location.search);}}catch(e){}})();
+$("keychange").onclick=()=>{try{localStorage.removeItem("hostGeminiKey");}catch(e){}refreshKeyUI();};
+$("wipe").onclick=()=>{if(confirm("Smazat klíč, karty, nastavení i historii z tohoto prohlížeče?")){try{localStorage.clear();}catch(e){}location.reload();}};
+refreshKeyUI();
+$("wordAdd").onclick=()=>{
+  const sel=[...document.querySelectorAll("#wordList input:checked")].map(x=>pendingWords[Number(x.dataset.i)]);
+  const n=addWords(sel);$("wordPick").classList.add("hide");
+  $("cardNote").textContent=n?("Do karet přibylo "+n+" slovíček."):"Nic nebylo přidáno.";
+};
+$("wordSkip").onclick=()=>{$("wordPick").classList.add("hide");$("cardNote").textContent="Slovíčka nebyla přidána.";};
+refreshCardCount();
+pullCards();
+// ---- pamatování nastavení z minula ----
+const SETTING_IDS=["level","strict","scen","topic","review","pause","turnbeep","voice","mins","speed","cardauto","czvoice","srsalgo","retention","noise","extopic","exauto"];
+function saveSettings(){
+  try{
+    let prev={};try{prev=JSON.parse(localStorage.getItem("hostSettings")||"{}")||{};}catch(e){}
+    const o={};SETTING_IDS.forEach(id=>{o[id]=$(id).value;});
+    if($("voice").options.length<=1&&prev.voice)o.voice=prev.voice;
+    localStorage.setItem("hostSettings",JSON.stringify(o));
+  }catch(e){}
+}
+function populateVoices(){
+  if(!("speechSynthesis" in window))return;
+  const sel=$("voice");
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith("en"));
+  if(!vs.length)return;
+  let saved="auto";try{saved=(JSON.parse(localStorage.getItem("hostSettings")||"{}")||{}).voice||"auto";}catch(e){}
+  const cur=(sel.value&&sel.value!=="auto")?sel.value:saved;
+  sel.innerHTML="";
+  const o0=document.createElement("option");o0.value="auto";o0.textContent="Automatický";sel.appendChild(o0);
+  vs.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";sel.appendChild(o);});
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+}
+function testVoice(){
+  try{
+    speechSynthesis.cancel();
+    const v=pickEn();
+    const u=new SpeechSynthesisUtterance("Hello! This is how I sound. Let us practise English together.");
+    u.lang=v?v.lang:"en-US";if(v)u.voice=v;u.rate=Number($("speed").value)||1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+try{speechSynthesis.onvoiceschanged=populateVoices;}catch(e){}
+populateVoices();
+function loadSettings(){
+  try{
+    const o=JSON.parse(localStorage.getItem("hostSettings")||"null");if(!o)return;
+    if(o.strict==="midnoise"){o.strict="mid";o.noise="on";}else if(o.strict==="mildest"){o.strict="mild";o.noise="on";}
+    SETTING_IDS.forEach(id=>{
+      const el=$(id);if(!el||o[id]===undefined)return;
+      if(el.tagName==="SELECT"&&![...el.options].some(x=>x.value===o[id]||x.text===o[id]))return;
+      el.value=o[id];
+    });
+  }catch(e){}
+}
+loadSettings();
+// ---- Cvičení podle tématu (10 vět zaměřených na gramatiku) ----
+let exItems=[],exIdx=0,exRes=[],exChecked=false,exBusy=false;let exRulesTok=0,exRulesRaw="";
+function exAutoOn(){return $("exauto").value!=="off";}
+function exSpeakText(it){
+  if(it.t==="fix"||it.t==="build")return "";
+  const m=/_{2,}/.exec(it.q);
+  if(m)return it.q.slice(0,m.index).replace(/[\s,]+$/,"").trim();
+  return it.q.replace(/\s+\/\s+/g,", ");
+}
+const EX_TYPES={fill:"Doplňte chybějící slovo",form:"Doplňte správný tvar",fix:"Opravte označenou chybu (napište jen opravu)",edit:"Opravte nebo upravte větu",change:"Přepište větu podle zadání",build:"Poskládejte větu"};
+function exShort(t){return t==="fill"||t==="form"||t==="fix";}
+function exRenderQ(it){
+  const el=$("exQ"),wd=$("exWord");el.textContent="";wd.textContent="";wd.classList.add("hide");
+  let src=it.q;
+  if(it.t==="fill"||it.t==="form"){
+    const words=[];
+    src=src.replace(/(_{2,})\s*\(([^)]*)\)/g,function(m,b,w){if(w.trim())words.push(w.trim());return b;});
+    if(words.length){wd.textContent="Slovo: "+words.join(" · ");wd.classList.remove("hide");}
+    src.split(/(_{2,})/).forEach(function(p){
+      if(/^_{2,}$/.test(p)){const s=document.createElement("span");s.textContent="\u00a0".repeat(Math.max(6,Math.min(14,p.length*2)));s.style.cssText="display:inline-block;border-bottom:3px solid var(--accent);background:var(--me);border-radius:6px 6px 0 0;margin:0 3px;line-height:1.1;vertical-align:baseline";el.appendChild(s);}
+      else if(p)el.appendChild(document.createTextNode(p));
+    });
+    return;
+  }
+  it.q.split(/(\[\[[^\]]*\]\])/).forEach(p=>{
+    if(/^\[\[[^\]]*\]\]$/.test(p)){const u=document.createElement("span");u.textContent=p.slice(2,-2);u.style.cssText="color:#d9534f;text-decoration:underline wavy;text-underline-offset:4px";el.appendChild(u);}
+    else el.appendChild(document.createTextNode(p));
+  });
+}
+function exNorm(s){return String(s||"").normalize("NFKC").toLowerCase().replace(/[\u200b-\u200d\u2060\ufeff]/g,"").replace(/[’‘`´]/g,"'").replace(/[^\p{L}\p{N}'\s]/gu," ").replace(/\s+/g," ").trim();}
+function exSame(it,ans){
+  const n=exNorm(ans);if(!n)return false;
+  const flat=function(x){return exNorm(x).replace(/\s/g,"");};
+  return it.a.concat([it.full]).some(function(x){return exNorm(x)===n||(it.t==="build"&&flat(x)===flat(ans));});
+}
+async function exAI(p){const r=await sample([{role:"user",content:p}],{cache:false,modelTier:"quick"});return String(r.text||"").trim();}
+function exJson(t,open,close){const s=String(t).replace(/```json|```/g,"");const a=s.indexOf(open),b=s.lastIndexOf(close);if(a<0||b<a)throw new Error("bad json");return JSON.parse(s.slice(a,b+1));}
+let exChipStack=[];
+function exSyncChips(){$("exIn").value=exChipStack.map(b=>b.textContent).join(" ");}
+function exChipMode(it){return it.t==="build"||it.t==="change"||it.t==="edit";}
+function exChipWords(it){
+  if(it.t==="build"){
+    let w=it.q.split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean);
+    if(w.length<2)w=it.q.split(/[\s,]+/).filter(Boolean);
+    return w;
+  }
+  if(!it.chips){
+    const w=String(it.a[0]||it.full).replace(/[.,!?;:"“”()]/g," ").split(/\s+/).filter(Boolean).map((x,i)=>(i===0&&x!=="I"&&!/^I'/.test(x)&&x.slice(1)===x.slice(1).toLowerCase())?x.toLowerCase():x);
+    const orig=w.join(" ");let s=w.slice(),tries=0;
+    do{for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=s[i];s[i]=s[j];s[j]=t;}tries++;}while(s.join(" ")===orig&&s.length>1&&tries<10);
+    it.chips=s;
+  }
+  return it.chips;
+}
+function exBuildChips(it){
+  const box=$("exChips"),tools=$("exChipTools");box.textContent="";exChipStack=[];
+  if(!exChipMode(it)){box.classList.add("hide");tools.classList.add("hide");return;}
+  const words=exChipWords(it);
+  words.forEach(w=>{
+    const b=document.createElement("button");b.type="button";b.className="sec";b.textContent=w;b.style.cssText="padding:7px 12px;font-size:16px";
+    b.onclick=()=>{if(exChecked||b.disabled)return;b.disabled=true;exChipStack.push(b);exSyncChips();};
+    box.appendChild(b);
+  });
+  box.classList.remove("hide");tools.classList.remove("hide");
+}
+let exLastBad=[];let exTopicUsed="";
+async function exRulesRun(rtok,bad){
+  const rb=$("exRules");
+  const p="Write in Czech a short summary of the basic rules and helpful memory aids for this English grammar topic: "+(exTopicUsed||$("extopic").value.trim())+". The learner's level is "+$("level").value+". Use at most 10 short lines in this order: 1) 'Pravidla:' followed by two or three basic rules, each as one short Czech sentence with one short English example, and wrap EVERY English word, phrase or sentence in double curly braces like {{She has lived here}} so it can be read aloud with an English voice, and never put Czech words inside the braces; 2) 'Pomůcky:' followed by two or three simple memory aids, signal words or tricks; 3) 'Pozor:' followed by one or two typical traps for Czech speakers. "+(bad.length?"The learner made mistakes in these sentences, so make sure the summary covers the rules behind them: "+bad.map(x=>x.it.full).join(" | ")+". ":"")+"Plain text only, no markdown symbols, no tables. Address the learner in the masculine gender. STRICT RULE: every English word, phrase or sentence you write must be fully correct, natural English. NEVER write an incorrect English example, not even one marked as wrong, crossed out, with an X, or introduced by words like 'not', 'wrong', 'incorrect' or 'instead of', and never contrast a wrong form with a right one, because the learner must only ever see correct forms. Describe typical traps in Czech words only (for example 'Pozor na pořadí slov') and show only the correct English form.";
+  const okSec=t=>/Pravidla\s*:/i.test(t)&&/Pomůcky\s*:/i.test(t)&&/Pozor\s*:/i.test(t);
+  let best="";
+  for(let k=0;k<3&&rtok===exRulesTok;k++){
+    try{
+      const r=fixBraces(String(await exAI(p+(k?" IMPORTANT: the answer MUST contain all three headings written exactly as 'Pravidla:', 'Pomůcky:' and 'Pozor:', each on its own line.":""))).replace(/[*#_`]/g,"").trim());
+      if(okSec(r)){best=r;break;}
+      if(!best)best=r;
+    }catch(e){}
+  }
+  if(rtok!==exRulesTok)return;
+  $("exRulesRow").classList.remove("hide");
+  if(!best){exRulesRaw="";rb.textContent="Shrnutí pravidel se nepodařilo vytvořit. Zkuste tlačítko „🔄 Znovu“.";return;}
+  exRulesRaw=best;rb.textContent=best.replace(/\{\{|\}\}/g,"");
+  if(exAutoOn())readAloud(best);
+}
+function exOpen(){
+  exRulesTok++;
+  showOnly("ex");$("exStart").classList.remove("hide");$("exRun").classList.add("hide");$("exEnd").classList.add("hide");
+  $("exMsg").textContent="";$("exLvl").textContent="Úroveň: "+$("level").value+" (změníte ji v nastavení hodiny).";
+  
+}
+let exSrc=[];
+function exGood(x){
+  if(!x||typeof x!=="object")return null;
+  let t=EX_TYPES[x.t]?x.t:"fill";
+  const a=(Array.isArray(x.a)?x.a:[x.a]).map(v=>String(v||"").trim()).filter(Boolean);
+  let q=String(x.q||"").trim();const full=String(x.full||"").trim();
+  if(!q||!a.length)return null;
+  if(t==="fix"){
+    const w=String(x.w||"").trim();
+    if(!/\[\[[^\]]*\]\]/.test(q))return null;
+    q=q.replace(/\[\[[^\]]*\]\]/,"___"+(w?" ("+w+")":""));t=w?"form":"fill";
+  }
+  if((t==="fill"||t==="form")&&!/_{2,}/.test(q))return null;
+  return {t:t,q:q,h:String(x.h||"").trim(),a:a,full:full||a[0],cz:String(x.cz||"").trim(),m:Number(x.m)||0};
+}
+async function exGenerate(arg){
+  if(exBusy)return;
+  const mist=(arg==="mistakes");exSrc=[];
+  let topic=$("extopic").value.trim(),mlist="";
+  if(mist){
+    const getMs=()=>((typeof hist!=="undefined"&&hist.mistakes)||[]).filter(m=>m&&m.w&&m.r).slice(0,10);
+    let ms=getMs();
+    if(!ms.length){
+      exBusy=true;$("exMsg").textContent="Načítám uložené chyby…";
+      try{await loadHistory();}catch(e){}
+      exBusy=false;ms=getMs();
+    }
+    if(!ms.length){$("exMsg").textContent="Zatím nemám uložené žádné chyby. Objeví se po dokončení hodiny nebo cvičení.";return;}
+    exSrc=ms;
+    mlist=ms.map((m,i)=>(i+1)+") "+m.w+" -> "+m.r).join("; ");
+    topic="";exTopicUsed="the grammar points and words behind these correct English forms: "+ms.map(m=>m.r).join("; ");
+  }else{
+    if(!topic){$("exMsg").textContent="Napište gramatické téma, například Present perfect.";return;}
+    exTopicUsed="";
+  }
+  exBusy=true;$("exGen").disabled=true;$("exMist").disabled=true;$("exMsg").textContent="Připravuji 10 vět…";
+  const p="You create a grammar exercise for a Czech learner of English, level "+$("level").value+". "+
+    (mist?("The learner made these mistakes earlier (wrong -> right): "+mlist+". Create exactly 10 different items. Each item must practise the grammar point or word behind one of these mistakes, using NEW sentences with different vocabulary and never copying the original sentences; if there are fewer than 10 mistakes, use some of them twice with different sentences. Mix easier and harder items, with everyday vocabulary suitable for the level. The wrong forms are given to you only so that you understand the mistakes: NEVER write any of them into a task. Every item also needs the field \"m\" holding the number (starting from 1) of the mistake in the list that this item practises. "):
+     ("Grammar topic (it may be written in Czech): "+topic+". Create exactly 10 different items. EVERY item must practise this grammar topic and nothing else, from easier to harder, with everyday vocabulary suitable for the level. "))+
+    ""+
+    "Mix these task types, and design them so that the learner types as LITTLE as possible, never a whole sentence when a word or a short phrase is enough: 'fill' (a sentence with ___ for the missing word or words; the learner types only the missing words), 'form' (a sentence with ___ followed by the base word in brackets; the learner types only the correct form), NEVER show an incorrect English word, verb form or sentence anywhere in a task, not even one that is meant to be corrected: the learner must see only a blank and never a wrong form. For 'form' put the BASE form of the word in brackets right after the blank, for example 'Yesterday I ___ (go) to school.'; for 'fill' the blank stands alone and the sentence must make clear which word is missing. 'build' (words in jumbled order separated by ' / ', all lowercase except I and names, without final punctuation; the learner writes the whole correct sentence; use at most 2 of these), 'change' (rewrite a sentence according to a short hint, for example into the negative or the past; the learner types the whole new sentence; use at most 1 of these). Use at least 7 items of fill or form in total. For irregular verbs always use form, never rewriting. "+
+    "Every item must have one clearly correct answer; if two answers are equally correct, list both. "+
+    "Return ONLY a JSON array, with no markdown and no other text, of 10 objects shaped exactly like {\"t\":\"fill\",\"q\":\"the sentence or words shown to the learner\",\"h\":\"short Czech hint or instruction, at most 8 words\",\"a\":[\"main correct answer\",\"other accepted answer if any\"],\"full\":\"the complete correct sentence\",\"cz\":\"one short Czech sentence that explains the rule\"}. "+
+    "For fill and form 'a' holds only the missing words; for build and change 'a' holds whole sentences. Do not use curly braces. Keep every text short.";
+  let items=null;
+  for(let k=0;k<2&&!items;k++){
+    try{const arr=exJson(await exAI(p),"[","]");const good=arr.map(exGood).filter(Boolean).slice(0,10);if(good.length>=5)items=good;}catch(e){}
+  }
+  exBusy=false;$("exGen").disabled=false;$("exMist").disabled=false;
+  if(!items){$("exMsg").textContent="Cvičení se nepodařilo vytvořit. Zkuste to znovu nebo upravte téma.";return;}
+  if(mist)items.forEach(it=>{it.src=exSrc[it.m-1]||null;});
+  exItems=items;exIdx=0;exRes=[];
+  $("exMsg").textContent="";$("exStart").classList.add("hide");$("exRun").classList.remove("hide");exShow();
+}
+async function exTranslate(){
+  const it=exItems[exIdx],b=$("exTr"),out=$("exTrOut");
+  if(!it)return;
+  if(!out.classList.contains("hide")){out.classList.add("hide");b.textContent="🇨🇿 Překlad";return;}
+  if(it.tr){out.textContent=it.tr;out.classList.remove("hide");b.textContent="Skrýt překlad";return;}
+  const my=exIdx;b.disabled=true;b.textContent="Překládám…";
+  try{
+    const r=await exAI("Translate the following English sentence into Czech. Output ONLY the Czech translation, nothing else.\n\n"+it.full);
+    it.tr=String(r||"").replace(/^["„“]+|["“”]+$/g,"").trim();
+    if(my===exIdx&&it.tr){out.textContent=it.tr;out.classList.remove("hide");b.textContent="Skrýt překlad";}
+    else if(my===exIdx)b.textContent="Překlad se nepodařil – zkusit znovu";
+  }catch(e){if(my===exIdx)b.textContent="Překlad se nepodařil – zkusit znovu";}
+  b.disabled=false;
+}
+function exShow(){
+  const it=exItems[exIdx];exChecked=false;
+  $("exTrOut").classList.add("hide");$("exTr").textContent="🇨🇿 Překlad";$("exTr").disabled=false;
+  $("exProg").textContent="Úloha "+(exIdx+1)+" z "+exItems.length;
+  $("exType").textContent=EX_TYPES[it.t];
+  exRenderQ(it);exBuildChips(it);if(it.t==="build")$("exQ").textContent="";$("exHint").textContent=it.h;$("exIn").placeholder=exShort(it.t)?"Jen chybějící nebo opravená část…":(exChipMode(it)?"Klepejte na slova v pořadí věty…":"Celá věta…");
+  $("exIn").value="";$("exIn").disabled=false;$("exCheck").disabled=false;$("exCheck").textContent="Zkontrolovat";
+  $("exRes").classList.add("hide");$("exNextRow").classList.add("hide");$("exNext").textContent=exIdx>=exItems.length-1?"Dokončit":"Další";
+  $("exMsg").textContent="";
+  if(exAutoOn()){const sp=exSpeakText(it);if(sp.length>1)sayEn(sp);else{try{speechSynthesis.cancel();}catch(e){}}}
+  try{if(exChipMode(it))$("exIn").blur();else $("exIn").focus();}catch(e){}
+}
+async function exCheck(){
+  if(exChecked||exBusy)return;
+  const it=exItems[exIdx],ans=$("exIn").value.trim();
+  if(!ans)return;
+  let ok=exSame(it,ans);
+  let note="";
+  if(!ok){
+    exBusy=true;$("exCheck").disabled=true;$("exCheck").textContent="Kontroluji…";
+    try{
+      const j=exJson(await exAI("A Czech learner of English did this grammar task. Task type: "+it.t+". Shown to the learner: "+it.q+" (hint: "+it.h+"). Expected answer: "+it.a.join(" OR ")+". Complete correct sentence: "+it.full+". Learner's answer: "+ans+". Decide whether the learner's answer is also completely correct English that does the task (for fill and form it must fit the blank, for fix the answer replaces only the part marked with [[ ]] and the resulting sentence must be correct, for edit, change and build the whole sentence must be correct and keep the meaning). Ignore capitalization and punctuation. Be strict about grammar. Reply ONLY with JSON like {\"ok\":true,\"note\":\"\"} where note is at most one short Czech sentence that names the error when ok is false."),"{","}");
+      ok=j.ok===true;note=String(j.note||"").trim();
+    }catch(e){ok=false;}
+    exBusy=false;
+  }
+  exChecked=true;document.querySelectorAll("#exChips button").forEach(b=>{b.disabled=true;});$("exChips").classList.add("hide");$("exChipTools").classList.add("hide");$("exIn").disabled=true;$("exCheck").disabled=true;$("exCheck").textContent="Zkontrolovat";
+  exRes.push({it:it,ans:ans,ok:ok});
+  if(!ok){try{exSaveOne({it:it,ans:ans});}catch(e){}}
+  let prog="";
+  try{if(it.src){const c=exProgress(it.src,ok);if(ok)prog=c>=2?"\n🎯 Tuhle chybu už umíš, odstranila jsem ji ze seznamu.":"\n👍 Ještě 1 správná odpověď a chyba se odstraní ze seznamu.";}}catch(e){}
+  const r=$("exRes");
+  r.textContent=(ok?"✅ Správně.":"❌ Správná odpověď: "+it.a[0])+"\nVěta: "+it.full+(note&&!ok?"\n"+note:"")+(it.cz?"\n💡 "+it.cz:"")+prog;
+  r.classList.remove("hide");$("exNextRow").classList.remove("hide");
+  if(exAutoOn())sayEn(it.full);
+  try{$("exNext").focus();}catch(e){}
+}
+function exMistakeOf(x){
+  const it=x.it,wrong=(it.t==="fill"||it.t==="form")?it.q.replace(/_{2,}(\s*\([^)]*\))?/,x.ans):(it.t==="fix"?it.q.replace(/\[\[|\]\]/g,""):x.ans);
+  return {wrong:wrong,right:it.full,note:it.cz};
+}
+function exSaveOne(x){
+  saveLocalLesson({date:today(),mistakes:[exMistakeOf(x)],words:[]});
+  try{hist=loadLocalHist();showHistInfo();}catch(e){}
+}
+function exLs(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{};}catch(e){return {};}}
+function exMastered(m){
+  const k=(m.w+"|"+m.r).toLowerCase(),pr=exLs("hostMistakeProg");delete pr[k];
+  try{localStorage.setItem("hostMistakeProg",JSON.stringify(pr));}catch(e){}
+  const h=loadLocalHist();h.mistakes=(h.mistakes||[]).filter(x=>(x.w+"|"+x.r).toLowerCase()!==k);
+  try{localStorage.setItem("hostHist",JSON.stringify(h));}catch(e){}
+  try{hist=loadLocalHist();showHistInfo();}catch(e){}
+}
+function exProgress(m,ok){
+  if(!m||!m.w||!m.r)return 0;
+  const k=(m.w+"|"+m.r).toLowerCase(),pr=exLs("hostMistakeProg");
+  if(!ok){pr[k]=0;}else{pr[k]=(pr[k]||0)+1;}
+  if(ok&&pr[k]>=2){exMastered(m);return pr[k];}
+  try{localStorage.setItem("hostMistakeProg",JSON.stringify(pr));}catch(e){}
+  return pr[k];
+}
+function exNext(){
+  if(exIdx<exItems.length-1){exIdx++;exShow();return;}
+  exFinish();
+}
+function exFinish(){
+  try{speechSynthesis.cancel();}catch(e){}
+  const good=exRes.filter(x=>x.ok).length,bad=exRes.filter(x=>!x.ok);
+  let t="Výsledek: "+good+" z "+exRes.length+" správně.";
+  if(!bad.length)t+=" Výborně, bez chyby!";
+  $("exSum").textContent=t;$("exRun").classList.add("hide");$("exEnd").classList.remove("hide");
+  const rtok=++exRulesTok,rb=$("exRules");
+  rb.textContent="Připravuji shrnutí pravidel…";exRulesRaw="";$("exRulesRow").classList.add("hide");
+  exLastBad=bad;exRulesRun(rtok,bad);
+  if(bad.length){
+    const ms=bad.map(x=>{
+      const it=x.it,wrong=(it.t==="fill"||it.t==="form")?it.q.replace(/_{2,}(\s*\([^)]*\))?/,x.ans):(it.t==="fix"?it.q.replace(/\[\[|\]\]/g,""):x.ans);
+      return {wrong:wrong,right:it.full,note:it.cz};
+    });
+    callProxy({action:"saveLesson",lesson:{date:today(),mistakes:ms,words:[]}}).then(()=>{try{loadHistory();}catch(e){}}).catch(()=>{});
+  }
+}
+$("openEx").onclick=exOpen;
+$("exGen").onclick=function(){exGenerate();};
+$("exMist").onclick=function(){exGenerate("mistakes");};
+$("extopic").addEventListener("keydown",e=>{if(e.key==="Enter")exGenerate();});
+$("exCheck").onclick=exCheck;
+$("exNext").onclick=exNext;
+$("exTr").onclick=exTranslate;
+$("exSpeak").onclick=()=>{const it=exItems[exIdx];if(it){const sp=exChecked?it.full:exSpeakText(it);if(sp.length>1)sayEn(sp);}};
+$("exIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(exChecked)exNext();else exCheck();}});
+$("exBack").onclick=$("exBack2").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}showOnly("setup");};
+$("exAgain").onclick=exOpen;
+$("exRetry").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}const t=++exRulesTok;exRulesRaw="";$("exRules").textContent="Připravuji shrnutí pravidel…";exRulesRun(t,exLastBad);};
+$("exUndo").onclick=()=>{if(exChecked)return;const b=exChipStack.pop();if(b)b.disabled=false;exSyncChips();};
+$("exClear").onclick=()=>{if(exChecked)return;exChipStack.forEach(b=>{b.disabled=false;});exChipStack=[];exSyncChips();};
+$("exRead").onclick=()=>{if(exRulesRaw)readAloud(exRulesRaw);};
+$("exStop").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}releaseScreen();};
+$("testvoice").onclick=testVoice;
+loadHistory();
+SETTING_IDS.forEach(id=>{$(id).addEventListener("change",saveSettings);$(id).addEventListener("input",saveSettings);});
+$("readAgain").onclick=()=>readAloud(summaryRaw||$("summary").textContent);
+$("stopRead").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}releaseScreen();};
+$("again").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}releaseScreen();$("done").classList.add("hide");$("setup").classList.remove("hide");};
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+</script>
+</body>
+</html>
