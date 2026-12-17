@@ -807,16 +807,20 @@ async function geminiChat(messages){
   let mode=Number(localStorage.getItem("hostThinkMode")||0);if(!(mode>=0&&mode<MODES.length))mode=0;
   const startMode=mode;let res=null,attempt=0;
   // Konverzace: nejdřív lepší model, po vyčerpání jeho limitu úsporný.
-  if(Date.now()>strongOffUntil&&contents.length&&contents[0].parts[0].text.indexOf("You are a friendly, patient English teacher")===0){
+  if(Date.now()>strongOffUntil&&contents.length>1&&contents[0].parts[0].text.indexOf("You are a friendly, patient English teacher")===0){
+    const own=new AbortController(),stopOwn=()=>own.abort(),ownT=setTimeout(stopOwn,6000);
+    if(sig)sig.addEventListener("abort",stopOwn);
     try{
-      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_STRONG+":generateContent",{method:"POST",signal:sig,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:contents,generationConfig:{maxOutputTokens:3000,thinkingConfig:{thinkingLevel:"low"}}})});
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_STRONG+":generateContent",{method:"POST",signal:own.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:contents,generationConfig:{maxOutputTokens:3000,thinkingConfig:{thinkingLevel:"low"}}})});
       if(r.ok){const d=await r.json();const t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||"").join("");if(t)return t;}
       else{
         const err=await r.text().catch(()=>"");
         // denní limit: zkusit znovu za 6 hodin, minutový: za minutu, jiná chyba: za 10 minut
         strongOffUntil=Date.now()+(r.status===429?(/PerDay/i.test(err)?6*3600000:65000):600000);
       }
-    }catch(e){if(e&&e.name==="AbortError"){strongOffUntil=Date.now()+120000;throw e;}}
+    }catch(e){
+      if(e&&e.name==="AbortError"){strongOffUntil=Date.now()+120000;if(sig&&sig.aborted)throw e;}
+    }finally{clearTimeout(ownT);if(sig)sig.removeEventListener("abort",stopOwn);}
   }
   while(attempt<3){
     try{
