@@ -298,8 +298,12 @@ function persona(){
 async function ask(extra){
   const msgs=history.map((m,i)=>i===0?{role:"user",content:persona()+"\n\n"+m.content}:m);
   if(extra)msgs.push({role:"user",content:extra});
+  else if(msgs.length>1){
+    const i=msgs.length-1;
+    msgs[i]={role:msgs[i].role,content:msgs[i].content+"\n\n[Note, do not mention it: FIRST check every verb in this sentence against the tense of your last question and any time word. If the tense or verb form is wrong (for example a present form when you asked about yesterday), you MUST reply with 'Better: ' and the corrected sentence, then the CZ line. Do not praise it and do not move on. Plain text only, no asterisks.]"};
+  }
   const r=await sample(msgs,{cache:false,modelTier:"quick"});
-  let out=(r.text||"").trim();
+  let out=(r.text||"").replace(/\*+/g,"").trim();
   // Český řádek patří jen k opravě chyby, jinak ho (i české "ahoj") odstraníme.
   if(!extra&&!/better\s*\**\s*:/i.test(out))out=out.replace(/(^|\s)\**CZ\**\s*:[\s\S]*$/,"").trim();
   return out;
