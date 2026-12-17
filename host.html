@@ -431,7 +431,7 @@ async function teacherTurn(userText,lowConf){
     let reply,tries=1;const tApi=Date.now();
     for(let tr=0;;tr++){tries=tr+1;
       const ctl=new AbortController();curAbort=ctl;
-      try{reply=await withTimeout(ask(),tr?14000:7000);break;}
+      try{reply=await withTimeout(ask(),tr?14000:11000);break;}
       catch(e){ctl.abort();if(tr>=1||!(e&&e.timeout)){curAbort=null;throw e;}status("Učitel chvíli váhá, zkouším znovu…");}
     }
     curAbort=null;
@@ -796,7 +796,8 @@ document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closes
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="INPUT"){e.preventDefault();reviveMic();}});
 // ---- Napojení mimo claude.ai: Apps Script proxy + rozpoznávání řeči v prohlížeči ----
 // ---- HOST: vše jen v tomto prohlížeči, Gemini přes váš vlastní klíč ----
-const GEMINI_MODEL="gemini-3.5-flash-lite";
+const GEMINI_MODEL="gemini-3.5-flash-lite",GEMINI_STRONG="gemini-3.8-flash";
+let strongOffUntil=0;
 function getKey(){try{return localStorage.getItem("hostGeminiKey")||"";}catch(e){return "";}}
 function refreshKeyUI(){const has=!!getKey();$("keyform").classList.toggle("hide",has);$("keyok").classList.toggle("hide",!has);}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
@@ -808,6 +809,14 @@ async function geminiChat(messages){
   const MODES=[{thinkingConfig:{thinkingBudget:0}},{thinkingConfig:{thinkingLevel:"minimal"}},{}];
   let mode=Number(localStorage.getItem("hostThinkMode")||0);if(!(mode>=0&&mode<MODES.length))mode=0;
   const startMode=mode;let res=null,attempt=0;
+  // Nejdřív silnější model (líp hlídá časy); když není dostupný nebo dojde limit, použije se úsporný.
+  if(Date.now()>strongOffUntil){
+    try{
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_STRONG+":generateContent",{method:"POST",signal:sig,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:contents,generationConfig:{maxOutputTokens:3000,thinkingConfig:{thinkingLevel:"low"}}})});
+      if(r.ok){const d=await r.json();const t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||"").join("");if(t)return t;}
+      else strongOffUntil=Date.now()+10*60000;
+    }catch(e){if(e&&e.name==="AbortError"){strongOffUntil=Date.now()+2*60000;throw e;}}
+  }
   while(attempt<3){
     try{
       res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODEL+":generateContent",{
