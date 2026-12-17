@@ -130,7 +130,7 @@ body.cardsMode #cards #cardMsg{margin-top:4px!important;min-height:0}
   <div class="row"><select id="voice" style="flex:1"><option value="auto">Automatický</option></select><button class="sec" id="testvoice" type="button">▶ Vyzkoušet</button></div>
   <div class="status">V seznamu jsou hlasy, které nabízí váš telefon nebo prohlížeč.</div>
   <label for="noise">Hlučné prostředí (např. řízení auta)</label>
-  <select id="noise"><option value="off" selected>Ne</option><option value="on">Ano – bez falešných chyb z přeslechů</option><option value="pron">Ano – se špatnou výslovností</option></select>
+  <select id="noise"><option value="off" selected>Ne</option><option value="on">Ano – bez falešných chyb z přeslechů</option></select>
   <label for="mins">Délka</label>
   <select id="mins"><option value="10" selected>10 minut</option><option value="5">5 minut</option><option value="15">15 minut</option></select>
   <label for="speed">Rychlost mluvení učitele</label>
@@ -640,7 +640,7 @@ function arm(ms){clearTimeout(sendT);ms=ms||pauseMs();sendAt=Date.now()+ms;sendT
 function setupDict(){
   if(!dict)return;
   dict.onPartial(e=>{if(busy||!active)return;if(e.text){TM.last=Date.now();if(!TM.first)TM.first=TM.last;lastPartial=e.text;status("Slyším: "+e.text);arm(pauseMs());}});
-  dict.onFinal(e=>{if(busy||!active)return;TM.last=Date.now();if(!TM.first)TM.first=TM.last;buf+=e.text;if(e.conf>0)confs.push(e.conf);lastPartial="";status("Slyším: "+buf.trim());{const rem=sendAt?Math.max(0,sendAt-Date.now()):pauseMs();let w=Math.max(300,Math.min(rem,Math.round(pauseMs()/2)));if((buf.trim().match(/\S+/g)||[]).length<=2)w=Math.min(w,1200);arm(w);}});
+  dict.onFinal(e=>{if(busy||!active)return;TM.last=Date.now();if(!TM.first)TM.first=TM.last;buf+=e.text;if(e.conf>0)confs.push(e.conf);lastPartial="";status("Slyším: "+buf.trim());arm(pauseMs());});
   dict.onState(e=>{
     if(e.state==="listening"){$("mic").textContent="⏸ Pozastavit mikrofon";if(!busy){if(buf||lastPartial){status("Slyším: "+(buf+lastPartial).trim());setPhase("listen");}else listen();}if(pendingBeep){pendingBeep=false;turnBeep();}}
     if(e.state==="idle"){
