@@ -791,7 +791,8 @@ document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closes
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target.tagName!=="INPUT"){e.preventDefault();reviveMic();}});
 // ---- Napojení mimo claude.ai: Apps Script proxy + rozpoznávání řeči v prohlížeči ----
 // ---- HOST: vše jen v tomto prohlížeči, Gemini přes váš vlastní klíč ----
-const GEMINI_MODEL="gemini-3.5-flash-lite";
+const GEMINI_MODEL="gemini-3.5-flash-lite",GEMINI_STRONG="gemini-3.8-flash";
+let strongOffUntil=0;
 function getKey(){try{return localStorage.getItem("hostGeminiKey")||"";}catch(e){return "";}}
 function refreshKeyUI(){const has=!!getKey();$("keyform").classList.toggle("hide",has);$("keyok").classList.toggle("hide",!has);}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
@@ -803,6 +804,18 @@ async function geminiChat(messages){
   const MODES=[{thinkingConfig:{thinkingBudget:0}},{thinkingConfig:{thinkingLevel:"minimal"}},{}];
   let mode=Number(localStorage.getItem("hostThinkMode")||0);if(!(mode>=0&&mode<MODES.length))mode=0;
   const startMode=mode;let res=null,attempt=0;
+  // Konverzace: nejdřív lepší model, po vyčerpání jeho limitu úsporný.
+  if(Date.now()>strongOffUntil&&contents.length&&contents[0].parts[0].text.indexOf("You are a friendly, patient English teacher")===0){
+    try{
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_STRONG+":generateContent",{method:"POST",signal:sig,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:contents,generationConfig:{maxOutputTokens:3000,thinkingConfig:{thinkingLevel:"low"}}})});
+      if(r.ok){const d=await r.json();const t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||"").join("");if(t)return t;}
+      else{
+        const err=await r.text().catch(()=>"");
+        // denní limit: zkusit znovu za 6 hodin, minutový: za minutu, jiná chyba: za 10 minut
+        strongOffUntil=Date.now()+(r.status===429?(/PerDay/i.test(err)?6*3600000:65000):600000);
+      }
+    }catch(e){if(e&&e.name==="AbortError"){strongOffUntil=Date.now()+120000;throw e;}}
+  }
   while(attempt<3){
     try{
       res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODEL+":generateContent",{
