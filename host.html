@@ -706,7 +706,15 @@ async function start(){
     if(hist.mistakes&&hist.mistakes.length)reviewNote=hist.mistakes.slice(0,8).map(m=>m.w+" -> "+m.r).join("; ").slice(0,700);
   }
   try{
-    const reply=await ask();
+    // První otázka: když se požadavek zasekne, po 8 s ho zrušíme a zkusíme znovu.
+    let reply;
+    for(let tr=0;;tr++){
+      const ctl=new AbortController();curAbort=ctl;
+      try{reply=await withTimeout(ask(),tr?15000:8000);break;}
+      catch(e){ctl.abort();if(tr>=2){curAbort=null;throw e;}status("Učitel chvíli váhá, zkouším znovu…");}
+    }
+    curAbort=null;status("");
+    if(!active)return;
     history.push({role:"assistant",content:reply});showReply(reply);
   }catch(e){status("Chyba: "+(e&&e.message?e.message:e));busy=false;setPhase(dict&&dict.active()?"listen":"idle");}
 }
