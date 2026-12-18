@@ -301,6 +301,8 @@ async function ask(extra){
   if(extra)msgs.push({role:"user",content:extra});
   const r=await sample(msgs,{cache:false,modelTier:"quick"});
   let out=(r.text||"").replace(/\*+/g,"").trim();
+  // Ať model napíše označení českého řádku jakkoli (i vlaječkou), sjednotíme ho na "CZ:".
+  out=out.replace(/(?:\s*[([]?(?:🇨🇿|\bCZ\b)[)\]]?\s*[:\-–—.]?)+\s*/g,"\nCZ: ").trim();
   // Bez opravy ("Better:") český řádek ani "ahoj" do odpovědi nepatří.
   if(!extra&&!/better\s*:/i.test(out))out=out.replace(/(^|\s)CZ\b\s*:?[\s\S]*$/,"").replace(/(^|[\s.!?])ahoj(?![a-z])\s*[,.!]*/gi,"$1").trim();
   return out;
