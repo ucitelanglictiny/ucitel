@@ -300,7 +300,10 @@ async function ask(extra){
   const msgs=history.map((m,i)=>i===0?{role:"user",content:persona()+"\n\n"+m.content}:m);
   if(extra)msgs.push({role:"user",content:extra});
   const r=await sample(msgs,{cache:false,modelTier:"quick"});
-  return (r.text||"").replace(/\*+/g,"").trim();
+  let out=(r.text||"").replace(/\*+/g,"").trim();
+  // Bez opravy ("Better:") český řádek ani "ahoj" do odpovědi nepatří.
+  if(!extra&&!/better\s*:/i.test(out))out=out.replace(/(^|\s)CZ\b\s*:?[\s\S]*$/,"").replace(/(^|[\s.!?])ahoj(?![a-z])\s*[,.!]*/gi,"$1").trim();
+  return out;
 }
 function scrollEnd(){
   try{
